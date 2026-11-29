@@ -3,6 +3,7 @@
 macOS research software for searching Hebrew Bible and Ancient Near Eastern corpora.
 
 Installers are available under [Releases](https://github.com/changjonglee96/Eduba-Scriptorium/releases).
+
 Database can be downloaded from [Google Drive](https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ)
 
 ## Requirements and installation
