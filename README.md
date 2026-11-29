@@ -91,6 +91,24 @@ Turn on **Parallels** to see related references to the right of the passage. Cli
 
 ![A New Testament passage alongside a linked Dead Sea Scrolls passage in the Parallels popup](docs/screenshots/parallel-passages.png)
 
+### Tabs and Split View
+
+Open up to five workspace tabs with **+** or `⌘T`. Each tab keeps its own workspace so you can leave a search or document open while working in another tab.
+
+Use **Split View** in the top toolbar to open a second pane. Choose **Open in Split** from a parallel passage or supported dictionary entry to keep your current text visible while you compare it with another passage or look up a word.
+
+### macOS keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘T` | Open a workspace tab. |
+| `⌘1`–`⌘5` | Switch to the corresponding workspace tab when the tab strip is shown. |
+| `⌘W` | Close Split View first, or return from an open Reader to its Library. Otherwise, close the active tab. With one tab left, press again after the confirmation prompt to close the window. |
+| `⌘F` | Find text in the active document where Find is available. Press `Enter` for the next match, `Shift+Enter` for the previous match, or `Esc` to close Find. |
+| `←` / `→` | Move to the previous or next chapter or document in the Reader when focus is outside a text input. |
+| `⌘,` | Open Settings. |
+| `⌃⌘F` | Toggle full screen. |
+
 ## Codex
 
 For the Mac app setup, install **ChatGPT for macOS**, sign in with your ChatGPT account, then choose **Codex → Select ChatGPT app…** in Eduba. If Eduba cannot find the Codex executable inside ChatGPT, select a separately installed official Codex CLI, as noted in the installation requirements.
@@ -180,6 +198,24 @@ Eduba Scriptorium was developed by **Changjong Lee**. The corpora, lexicons, and
 #### 평행본문, 메모, 하이라이트
 
 **평행본문(Parallels)**을 켜면 읽는 구절에 연결된 참조가 오른쪽에 나타납니다. 참조를 클릭해 연결 본문을 미리 보거나 리더 또는 Split View에서 열 수 있습니다. **메모**는 레이아웃 설정에 따라 본문 왼쪽 여백이나 아래에 입력할 수 있습니다. 문맥 메뉴에서 글자에 형광펜을 칠하거나 구절을 북마크할 수도 있습니다.
+
+#### 다중 탭과 스플릿 뷰
+
+**+** 버튼 또는 `⌘T`로 작업 탭을 최대 다섯 개까지 열 수 있습니다. 탭마다 작업 화면이 유지되므로, 검색 결과나 문헌을 열어 둔 채 다른 탭에서 작업할 수 있습니다.
+
+상단 도구 막대의 **Split View**로 두 번째 창을 여세요. 평행본문이나 지원되는 사전 항목에서 **Split에서 열기**를 선택하면 읽던 본문을 그대로 보면서 연결 구절이나 사전 항목을 나란히 볼 수 있습니다.
+
+#### macOS 단축키
+
+| 단축키 | 동작 |
+| --- | --- |
+| `⌘T` | 새 작업 탭을 엽니다. |
+| `⌘1`–`⌘5` | 탭 막대가 표시되어 있을 때 해당 번호의 탭으로 이동합니다. |
+| `⌘W` | 스플릿 뷰가 열려 있으면 먼저 닫습니다. 리더에서는 Library로 돌아가고, 그 외에는 현재 탭을 닫습니다. 탭이 하나만 남으면 안내가 뜬 뒤 한 번 더 눌러 창을 닫습니다. |
+| `⌘F` | 찾기가 지원되는 현재 문헌에서 검색합니다. `Enter`는 다음 결과, `Shift+Enter`는 이전 결과, `Esc`는 검색창 닫기입니다. |
+| `←` / `→` | 입력란에 포커스가 없을 때 리더의 이전·다음 장 또는 문헌으로 이동합니다. |
+| `⌘,` | 설정을 엽니다. |
+| `⌃⌘F` | 전체 화면을 켜거나 끕니다. |
 
 ### Codex
 
