@@ -73,9 +73,9 @@ Browse the corpora directly and open a book, chapter, manuscript, tablet, or oth
 
 ### Compare biblical texts and look up words
 
-In **BHS**, use the Reader toggles to display the Aleppo Codex, Samaritan Pentateuch (**SP**), Dead Sea Scrolls (**DSS**), Targum (**TG**), Septuagint (**LXX**), Korean, or English alongside the base text where available. Enable **LXX** and click a word to inspect linked Hebrew and Greek readings where word-level alignment is available.
+In **BHS**, use the Reader toggles to display the Aleppo Codex, Samaritan Pentateuch (**SP**), Dead Sea Scrolls (**DSS**), Targum (**TG**), Septuagint (**LXX**), Korean, or English alongside the base text where available. Red underlines mark differences from the BHS base text where the comparison layer provides that information. Enable **LXX** and click a word to inspect linked Hebrew and Greek readings where word-level alignment is available.
 
-Click a token to open **Word Detail**. BHS links to the **Brown–Driver–Briggs Hebrew and English Lexicon (BDB)**. LXX and the Greek New Testament link to the **Liddell–Scott–Jones Greek Lexicon (LSJ)**.
+Click a word in the Reader to open **Word Detail**. It shows the form in the text, lemma or root, part of speech, morphological analysis, and meaning or gloss, where the corpus supplies them. You can also start a new search from the displayed form or lemma. BHS links to the **Brown–Driver–Briggs Hebrew and English Lexicon (BDB)**. LXX and the Greek New Testament link to the **Liddell–Scott–Jones Greek Lexicon (LSJ)**.
 
 ![Deuteronomy in the BHS Reader with manuscript witnesses, the Septuagint, an English translation, and a margin memo](docs/screenshots/bhs-witnesses.png)
 
@@ -180,9 +180,9 @@ Meaning에서 `king`처럼 영어 뜻풀이를 입력하면 이에 연결된 히
 
 #### 성경 본문 대조와 사전
 
-BHS 리더에서 자료가 있는 곳은 알레포 사본, 사마리아 오경(SP), 사해사본(DSS), 탈굼(TG), 칠십인역(LXX), 한국어와 영어 번역을 켜서 기본 본문과 대조할 수 있습니다. LXX를 켜고 단어를 클릭하면 단어 정렬이 있는 곳에서 BHS 히브리어와 LXX 그리스어의 대응을 확인할 수 있습니다.
+BHS 리더에서 자료가 있는 곳은 알레포 사본, 사마리아 오경(SP), 사해사본(DSS), 탈굼(TG), 칠십인역(LXX), 한국어와 영어 번역을 켜서 기본 본문과 대조할 수 있습니다. 대조 자료에서 확인할 수 있는 BHS 기본 본문과 다른 읽기는 빨간 밑줄로 표시됩니다. LXX를 켜고 단어를 클릭하면 단어 정렬이 있는 곳에서 BHS 히브리어와 LXX 그리스어의 대응을 확인할 수 있습니다.
 
-단어를 클릭하면 단어 정보가 열립니다. BHS는 히브리어 사전 BDB와 연결되며, LXX와 그리스어 신약은 그리스어 사전 LSJ와 연결됩니다.
+리더에서 단어를 클릭하면 단어 정보가 열립니다. 코퍼스에 자료가 있는 경우 본문에 쓰인 어형, 표제어 또는 어근, 품사, 형태 분석, 뜻을 확인할 수 있습니다. 표시된 어형이나 표제어로 바로 다시 검색할 수도 있습니다. BHS는 히브리어 사전 BDB와 연결되며, LXX와 그리스어 신약은 그리스어 사전 LSJ와 연결됩니다.
 
 #### 사본과 점토판의 보존 상태
 
