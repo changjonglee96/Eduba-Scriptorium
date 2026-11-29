@@ -1,0 +1,889 @@
+/* macOS SF Italic draws ʾ (U+02BE) before a long vowel (aʾīlu) as a broken block; the half rings ʾ ʿ come from Helvetica Neue / Noto. */
+@font-face{font-family:"Eduba Half Rings";font-style:normal;src:local("HelveticaNeue"),local("Helvetica Neue"),local("NotoSans-Regular");unicode-range:U+02BE-02BF}
+@font-face{font-family:"Eduba Half Rings";font-style:italic;src:local("HelveticaNeue-Italic"),local("Helvetica Neue Italic"),local("NotoSans-Italic");unicode-range:U+02BE-02BF}
+:root{--translation-font-family:"Eduba Half Rings",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Noto Sans Hebrew","Noto Sans Greek",sans-serif;--translation-english-font-family:Georgia,"Times New Roman",serif;font-family:var(--translation-font-family);color:#1d2733;background:#f4f6f8;font-synthesis:none;--bg:#f4f6f8;--panel:#fff;--side:#202a35;--sideText:#edf2f7;--border:#d7dde4;--muted:#667381;--accent:#315f86;--accent2:#e7eff6;--danger:#a43b39;--shadow:0 14px 40px rgba(23,34,46,.18)}
+.app-shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)}.app-shell.sidebar-collapsed>.sidebar{visibility:hidden;overflow:hidden;padding-left:0;padding-right:0}
+:root[data-theme="dark"]{color:#e4e9ee;background:#151a20;--bg:#151a20;--panel:#1d242c;--side:#10161c;--sideText:#ecf1f5;--border:#38424c;--muted:#9da9b5;--accent:#72a5cd;--accent2:#283b4c;--danger:#ef8c88;--shadow:0 14px 40px rgba(0,0,0,.45)}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{color:#e4e9ee;background:#151a20;--bg:#151a20;--panel:#1d242c;--side:#10161c;--sideText:#ecf1f5;--border:#38424c;--muted:#9da9b5;--accent:#72a5cd;--accent2:#283b4c;--danger:#ef8c88;--shadow:0 14px 40px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}body{margin:0;min-width:600px;min-height:400px;background:var(--bg)}button,input,select,textarea{font:inherit;color:inherit}button{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:white;border-color:var(--accent)}.app-shell{display:grid;grid-template-columns:260px minmax(0,1fr);height:100vh}.sidebar{background:var(--side);color:var(--sideText);padding:22px 18px 18px;display:flex;flex-direction:column;justify-content:space-between}.sidebar h1{font-size:19px;margin:0 0 34px}.sidebar h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;opacity:.65}.corpus-list{display:grid;gap:3px}.corpus-row{display:flex;gap:10px;align-items:center;padding:9px 7px;border-radius:5px;font-size:14px}.corpus-row:hover{background:rgba(255,255,255,.06)}.corpus-row input{accent-color:#61a97d}.status-dot{width:8px;height:8px;border-radius:50%;background:#77818a}.corpus-row.available .status-dot{background:#53bb79}.corpus-row.invalid .status-dot{background:#d69a4e}.corpus-row.checking .status-dot{}.sidebar-footer{display:grid;gap:9px}.sidebar-footer button{color:var(--sideText);background:transparent;border-color:#53606d;text-align:left}.sidebar-footer hr{width:100%;border:0;border-top:1px solid #47535f;margin:8px 0}.main-panel{min-width:0;display:flex;flex-direction:column}.topbar{height:60px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.segmented{display:inline-flex;background:var(--bg);padding:3px;border-radius:8px}.segmented button,.tabs button{border:0;background:transparent}.segmented .active,.tabs .active{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(20,30,40,.15)}.workspace,.chat{min-height:0;flex:1;padding:22px 26px 70px;overflow:auto;position:relative}.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.section-header h2{margin:0 0 4px}.section-header p{margin:0;color:var(--muted)}.tabs{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden}.tabs button{border-radius:0}.tabs .active{background:var(--accent2)}.query-card,.result-block,.history{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:18px;margin-bottom:16px}.query-card h3{margin-top:0}.condition{display:grid;grid-template-columns:170px 150px minmax(180px,1fr) 38px;gap:8px;margin-bottom:9px}.condition select,.condition input,.advanced select,textarea,.settings select{border:1px solid var(--border);border-radius:6px;background:var(--panel);padding:8px}.button-row{display:flex;gap:8px;justify-content:flex-end}.results-toolbar{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}.results-toolbar div{display:flex;align-items:center;gap:10px}.result-block{padding:0;overflow:hidden}.result-block h3{font-size:15px;padding:13px 16px;margin:0;border-bottom:1px solid var(--border)}.result-block h3 span{font-weight:400;color:var(--muted);margin-left:8px}.table-wrap{overflow:auto;max-height:440px}table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;white-space:pre-wrap;max-width:440px;vertical-align:top}th{position:sticky;top:0;background:var(--panel);cursor:pointer;z-index:1}tbody tr:hover{background:var(--accent2)}.icon-button{font-size:11px;white-space:nowrap}.advanced{display:grid;gap:12px}.advanced label{display:flex;gap:12px;align-items:center}.advanced textarea{min-height:200px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.export-bar{position:fixed;right:24px;bottom:14px;display:flex;gap:7px;background:var(--panel);border:1px solid var(--border);padding:7px;border-radius:8px;box-shadow:0 4px 18px rgba(20,30,40,.1)}.chat{display:flex;flex-direction:column;padding-bottom:76px}.chat .section-header{flex:none}.connected{color:#267449}.not-connected{color:var(--muted)}.chat-head-actions{display:flex;gap:7px}.messages{flex:1;overflow:auto;max-width:980px;width:100%;margin:auto}.message{margin:0 0 16px;padding:16px 18px;background:var(--panel);border:1px solid var(--border);border-radius:9px}.message.user{margin-left:8%;border-left:3px solid var(--accent)}.message-role{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.markdown{line-height:1.62}.markdown table{width:max-content}.markdown pre,.drawer pre{overflow:auto;background:var(--bg);padding:11px;border-radius:5px;white-space:pre-wrap}.markdown :lang(he),.markdown [dir=rtl]{direction:rtl;text-align:right}.verification{color:#9a6426;font-weight:600}.composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;max-width:980px;width:100%;margin:12px auto 0}.composer textarea{min-height:76px;resize:vertical}.composer button{align-self:end}.empty-state{color:var(--muted);padding:15vh 30px;text-align:center}.working{color:var(--accent);padding:12px}.drawer{position:fixed;right:0;top:60px;bottom:0;width:min(520px,52vw);z-index:5;background:var(--panel);border-left:1px solid var(--border);box-shadow:var(--shadow);padding:20px;overflow:auto}.drawer header{display:flex;justify-content:space-between;align-items:center}.drawer article{border-top:1px solid var(--border);padding:12px 0}.error-banner,.error{color:var(--danger);padding:10px 0}.modal-backdrop{position:fixed;inset:0;background:rgba(8,14,20,.5);display:grid;place-items:center;z-index:20}.modal{width:min(560px,90vw);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:24px;box-shadow:var(--shadow)}.modal h2{margin-top:0}.modal h3{margin-top:24px;border-bottom:1px solid var(--border);padding-bottom:5px}.modal footer{text-align:right;margin-top:24px}.about{width:410px}.about .spacer{height:4px}.path-row{display:flex;align-items:center;gap:8px}.path-row code{overflow:auto;flex:1;background:var(--bg);padding:8px}.muted{color:var(--muted)}.onboarding,.loading{height:100vh;display:grid;place-items:center;text-align:center}.onboarding>div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:48px;box-shadow:var(--shadow)}@media(max-width:1080px){.app-shell{grid-template-columns:240px minmax(0,1fr)}.condition{grid-template-columns:1fr 1fr}.condition input{grid-column:1/3}.drawer{width:60vw}}
+.corpus-options { flex-wrap: wrap; gap: 1rem; }
+.corpus-options label { display: flex; align-items: center; gap: .45rem; }
+.search-suggestions { margin: .75rem 0; padding: .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.search-suggestions strong { display: block; margin-bottom: .55rem; }
+.search-suggestions button { margin: .2rem .35rem .2rem 0; }
+.search-description { margin: 0; padding: .65rem 1rem; border-bottom: 1px solid var(--border); }
+.about { width: 460px; max-height: min(88vh,760px); }
+.about-information { display: grid; gap: .12rem; }
+.about-information p { margin: 0; line-height: 1.35; }
+.corpus-coverage { margin-top: 1rem; }
+.corpus-coverage h3 { margin: 0 0 .45rem; padding-bottom: .3rem; border-bottom: 1px solid var(--border); }
+.coverage-table { }
+.coverage-row { display: grid; grid-template-columns: minmax(120px,1fr) minmax(150px,1.35fr); gap: .75rem; padding: .3rem 0; }
+.coverage-row + .coverage-row { border-top: 1px solid var(--border); }
+.coverage-row span { color: var(--muted); }
+.version-information,.corpus-sources{margin-top:1rem}.version-information h3,.corpus-sources h3{margin:0 0 .45rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}.version-information p{margin:.5rem 0}.corpus-sources{display:grid;gap:.1rem}.source-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(190px,1.65fr);gap:.75rem;padding:.34rem .15rem}.source-row a{color:var(--accent);text-decoration:none}.source-row a:hover{text-decoration:underline}.source-separator{color:var(--muted)}.source-credits{margin-top:1rem}.source-credits h3{margin:0 0 .45rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}.source-credit{font-size:.92em;line-height:1.4}.source-credit .source-license{display:block;margin-top:.2rem;font-weight:600}.source-credit .muted{display:block;margin-top:.1rem}
+.corpus-options-area{margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:10px;min-width:0;max-width:920px;max-height:min(52vh,620px);overflow-x:hidden;overflow-y:auto;padding-right:3px;container-type:inline-size}.corpus-options-area>h3{margin:0;grid-column:1/-1}.corpus-options-area fieldset{position:static;min-width:0;height:auto;border:1px solid var(--border);border-radius:8px;display:grid;gap:8px;padding:12px}.corpus-options-area legend{font-weight:700}.corpus-options-area small{color:var(--muted);min-width:0}.corpus-options-area label{display:grid;grid-template-columns:minmax(80px,100px) minmax(0,1fr);align-items:center;gap:8px;min-width:0}.corpus-options-area select,.corpus-options-area input{min-width:0;max-width:100%;width:100%}@container(max-width:500px){.corpus-options-area label{grid-template-columns:minmax(0,1fr);align-items:stretch}}@container(min-width:760px){.corpus-options-area .oracc-option{grid-column:span 2}}.character-palette{position:relative;margin:8px 0}.character-popover{position:absolute;z-index:8;left:0;top:100%;width:max-content;min-width:360px;max-width:min(680px,80vw);max-height:min(560px,70vh);overflow:auto;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}.character-popover .character-group+.character-group{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}.character-section{margin-top:7px}.character-section>span,.character-popover summary{display:block;color:var(--muted);font-size:12px;font-weight:600}.character-popover details{margin-top:7px}.character-popover summary{cursor:pointer;user-select:none}.character-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.character-row[dir=rtl]{direction:rtl;justify-content:flex-end}.character-popover button{font-size:18px;line-height:1.25;min-width:34px;padding:4px}.character-group[dir=rtl]>strong,.character-group[dir=rtl] .character-section>span,.character-group[dir=rtl] summary{text-align:right}.composer .character-palette{align-self:end;margin:0}.composer .character-popover{top:auto;bottom:100%;left:auto;right:0}.row-detail{border-top:1px solid var(--border);padding:14px 16px;background:var(--bg)}.row-detail header{display:flex;justify-content:space-between}.row-detail>div{display:grid;grid-template-columns:170px 1fr;gap:10px;padding:4px 0}.row-detail pre{white-space:pre-wrap;margin:0}.table-wrap tbody tr{cursor:pointer}
+.research-results .column-word{min-width:110px;font-size:15px;font-weight:600}.research-results .column-meaning{min-width:150px;max-width:320px;line-height:1.35;overflow-wrap:anywhere}.research-results .column-lemma{min-width:90px}.research-results .column-morphology{min-width:110px}.research-results .column-reference{min-width:110px}.research-results mark{background:#f5df88;color:inherit;border-radius:2px;padding:0 1px}.row-detail section,.row-detail details{margin-top:12px}.row-detail h5{margin:8px 0;border-bottom:1px solid var(--border);padding-bottom:5px}.row-detail section>div,.row-detail details>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;padding:5px 0}.row-detail summary{cursor:pointer;font-weight:700;padding:6px 0}.row-detail span{overflow-wrap:anywhere}.row-actions{width:92px}
+/* Columns size to their content instead of spreading over the full pane width. */
+table.research-results{min-width:0}
+.research-results .column-script{min-width:60px;max-width:260px;white-space:normal}
+.script-cell{display:block;line-height:1.35;overflow-wrap:anywhere}
+.cuneiform-text{font-family:"Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif;font-size:1.3em}
+.hieroglyph-text{font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic",sans-serif;font-size:1.45em}
+.script-cell.script-line{color:color-mix(in srgb,currentColor 80%,transparent);font-size:1.1em}
+.script-sign{position:relative;cursor:pointer;border-radius:3px}.script-sign:hover,.script-sign.open{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.sign-popover{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:180px;max-width:340px;padding:8px 10px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);font:13px/1.4 system-ui,sans-serif;white-space:normal;cursor:default;text-align:left}
+.sign-popover .sign-note-list{margin:0;display:grid;gap:4px}.sign-popover .sign-note-list>span{display:grid;grid-template-columns:auto 1fr;gap:8px}.sign-popover .sign-note-list>span.unlabelled{grid-template-columns:1fr}.sign-popover .sign-note-label{display:block;color:var(--muted)}.sign-popover .sign-note-text{display:block;margin:0;overflow-wrap:anywhere}
+.script-line-text{margin:.2rem 0 .35rem;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:1180px){.research-results .column-provenance{display:none}}
+@media(max-width:1040px){.research-results .column-corpus{display:none}}
+.column-context{max-width:28rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.context-panel{margin:1rem 0;padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.context-panel h5{margin:0 0 .75rem}.context-panel strong{display:block;margin-top:.65rem;font-size:.78rem;color:var(--muted)}
+.source-context{white-space:pre-wrap;line-height:1.65;margin:.25rem 0;font-family:Georgia,"Times New Roman",serif;font-size:1.02rem}
+.context-panel .source-context{font-size:1.2rem}.context-panel .source-context mark{padding:.03em .08em;border-radius:4px;background:#f5cd61;color:#282014}
+.reader-token-strip{display:flex;flex-wrap:wrap;gap:.28rem;align-items:center;margin-top:.65rem}
+.context-panel footer{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem}
+.document-reader{max-width:980px;margin:0 auto;padding:1.2rem 1.5rem 5rem;position:relative}
+.reader-toolbar{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.7rem 0;background:var(--bg)}
+.reader-toolbar-leading{display:flex;align-items:center;gap:8px;min-width:0}.reader-quick-nav{position:relative;width:148px;flex:0 0 148px}.reader-quick-nav input{box-sizing:border-box;width:100%;height:34px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:inherit;font:inherit;font-size:12px}.reader-quick-nav-error{position:absolute;top:calc(100% + 4px);left:0;min-width:148px;padding:5px 7px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--danger);font-size:11px;white-space:nowrap;box-shadow:var(--shadow)}.reader-toolbar:has(.reader-quick-nav),.is-split .reader-toolbar:has(.reader-quick-nav){display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}.reader-toolbar:has(.reader-quick-nav)>.reader-navigation,.reader-toolbar:has(.reader-quick-nav)>.bdb-entry-navigation{justify-self:center}.reader-toolbar:has(.reader-quick-nav)>.reader-toolbar-actions{justify-self:end}
+/* The back button uses its intrinsic size: it must not shrink (wrapping its label onto several lines makes it tall) or grow with the toolbar. The row never wraps (that would drop the quick-navigation box below the Back / Previous / Next line); the quick-navigation box gives up width instead. */
+.reader-toolbar-leading{flex-wrap:nowrap}.reader-toolbar-leading>.reader-quick-nav{flex:0 1 148px;min-width:5.5rem}.reader-toolbar-leading>button{flex:0 0 auto;width:fit-content;max-width:none;align-self:center;white-space:nowrap}
+.library-font-control{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--panel);white-space:nowrap;flex:none}.library-font-control button{min-width:2.25rem;height:2rem;border:0;border-radius:0;padding:.3rem .45rem;font-size:.78rem;line-height:1}.library-font-control button+button{border-left:1px solid var(--border)}.library-font-control button:nth-child(2){min-width:3.25rem;font-variant-numeric:tabular-nums}
+.library-reading-width-divider{position:relative;height:9px;border-top:1px solid var(--border);margin-top:-1px;touch-action:none}.library-reading-width-divider button[role="slider"]{position:absolute;top:-5px;width:11px;height:11px;min-width:0;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--panel);box-shadow:0 0 0 2px var(--bg);transform:translateX(-50%);cursor:ew-resize;opacity:.58;touch-action:none}.library-reading-width-divider:hover button[role="slider"],.library-reading-width-divider button[role="slider"]:hover,.library-reading-width-divider button[role="slider"]:focus-visible{opacity:1;transform:translateX(-50%) scale(1.2)}.library-reading-width-dragging,.library-reading-width-dragging *{cursor:ew-resize!important;user-select:none!important}
+.reader-navigation{display:flex;align-items:center;justify-content:center;gap:.6rem;min-width:0}.reader-navigation span{max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.reader-navigation-bottom{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.reader-heading{padding:1.2rem 0 1.5rem;border-bottom:1px solid var(--border)}.reader-heading h2{margin:0}.reader-heading dl{display:flex;gap:1rem;flex-wrap:wrap}.reader-heading dl div{display:flex;gap:.35rem}.reader-heading dt{font-weight:700}.reader-heading dd{margin:0}
+.translation-toggles{display:flex;gap:.45rem;margin-top:.9rem}.translation-toggles button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}.parallel-translation{margin:.35rem 0;line-height:1.55}.parallel-korean{color:var(--text)}.parallel-english{color:var(--muted)}.document-reader.hebrew-reader .reader-line .source-context,.document-reader.hebrew-reader .reader-token-strip{font-family:Georgia,"Times New Roman",serif;font-size:1.23rem}.document-reader.syriac-reader .reader-line .source-context,.document-reader.syriac-reader .reader-token-strip{font-family:"Noto Sans Syriac","Estrangelo Edessa","Serto Jerusalem",serif;font-size:1.2rem}
+.document-reader.library-font-scaled .reader-line .source-context{font-size:var(--library-source-font-size)}.document-reader.library-font-scaled .reader-token-strip,.document-reader.library-font-scaled .reader-secondary{font-size:var(--library-token-font-size)}.document-reader.library-font-scaled.hebrew-reader .reader-line .source-context,.document-reader.library-font-scaled.hebrew-reader .reader-token-strip{font-size:var(--library-hebrew-font-size)}.document-reader.library-font-scaled.syriac-reader .reader-line .source-context,.document-reader.library-font-scaled.syriac-reader .reader-token-strip{font-size:var(--library-syriac-font-size)}
+.document-reader.library-font-scaled .parallel-translation,
+.document-reader.library-font-scaled:is(.corpus-egyptian,.corpus-classical_greek) .reader-line-content>.reader-translation{font-size:var(--library-translation-font-size)}
+.document-reader .parallel-translation.catss-lxx-text{font-family:Georgia,"Times New Roman",serif;font-size:var(--library-source-font-size,1.02rem);font-weight:400;line-height:1.65;font-feature-settings:normal}
+.document-reader .catss-joshb-toggle{display:inline-block;vertical-align:baseline;margin-inline-start:.5em;border:0;background:transparent;color:var(--muted);font:12px/1.4 system-ui,sans-serif;cursor:pointer;padding:0 2px}.document-reader .catss-joshb-toggle:hover,.document-reader .catss-joshb-toggle:focus-visible{color:var(--accent);text-decoration:underline}.document-reader .catss-joshb-reading{display:block;margin-block-start:.35rem}
+.document-reader.library-reading-width .reader-text{width:min(100%,var(--library-reading-column-width));margin-inline:auto}
+.document-reader.library-reading-width{max-width:1400px;width:100%}
+.reader-text{padding-top:1rem}.reader-unit{padding:.55rem .8rem;border-radius:8px;scroll-margin:8rem 0}.reader-unit.target-unit{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.reader-unit h3{position:sticky;top:3.4rem;background:var(--bg);padding:.45rem 0;margin:1rem 0 .4rem}.reader-line{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:1rem;align-items:start}.reader-line-content{min-width:0}.reader-line-content>.source-context:first-child{margin-top:0}.reader-line-label{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:650}
+.reader-unit.annotated-passage{outline:2px solid var(--annotation-color,#4b83ca);outline-offset:-2px;background:color-mix(in srgb,var(--annotation-color,#5b9be5) 22%,transparent)}.source-token.annotated-token,.catss-token.annotated-token,.witness-token.annotated-token,.reader-token-strip .annotated-token{background:color-mix(in srgb,var(--annotation-color,#4195ed) 44%,transparent);border-radius:3px;box-shadow:inset 0 -2px var(--annotation-color,#357dc4)}.annotation-token-wrap{position:relative;display:inline}.reader-token-strip .annotation-token-wrap{display:inline-block}.annotation-note-trigger,.reader-token-strip button.annotation-note-trigger{position:absolute;top:-.8em;left:-.38em;z-index:2;min-width:1.25em;min-height:1.25em;padding:0;border:0;background:transparent;color:#a36b00;font:700 .55em/1 sans-serif;cursor:pointer}.annotation-note-trigger:hover,.annotation-note-trigger:focus-visible{color:#784900;outline:1px solid currentColor;border-radius:3px}.annotation-note-indicator{color:#a36b00;font-size:.8em}.annotation-menu{position:fixed;z-index:20;display:grid;gap:.2rem;box-sizing:border-box;width:190px;max-width:calc(100vw - 16px);padding:.5rem;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px #0003}.annotation-menu button{text-align:left}.annotation-editor{position:fixed;z-index:21;top:30%;left:50%;transform:translateX(-50%);width:min(30rem,90vw);padding:1rem;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 12px 32px #0004}.annotation-editor textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:8rem;resize:vertical;field-sizing:content;flex:1 1 auto;overflow:auto}
+/* the popup is a column so a long note fills it and only the textarea scrolls when the note is taller than the pane */
+.annotation-editor{display:flex;flex-direction:column;gap:.5rem}.annotation-editor>div{display:flex;justify-content:flex-end;gap:.5rem}
+::highlight(acl-user-primary-yellow),::highlight(acl-user-secondary-yellow){background:rgba(255,211,73,.62)}
+::highlight(acl-user-primary-green),::highlight(acl-user-secondary-green){background:rgba(111,205,134,.55)}
+::highlight(acl-user-primary-blue),::highlight(acl-user-secondary-blue){background:rgba(89,166,242,.55)}
+::highlight(acl-user-primary-pink),::highlight(acl-user-secondary-pink){background:rgba(242,127,183,.55)}
+.annotated-passage[data-highlight-style="yellow"],.annotated-token[data-highlight-style="yellow"]{--annotation-color:#ffd349}
+.annotated-passage[data-highlight-style="green"],.annotated-token[data-highlight-style="green"]{--annotation-color:#6fcd86}
+.annotated-passage[data-highlight-style="blue"],.annotated-token[data-highlight-style="blue"]{--annotation-color:#59a6f2}
+.annotated-passage[data-highlight-style="pink"],.annotated-token[data-highlight-style="pink"]{--annotation-color:#f27fb7}
+.annotation-style-options{display:flex;gap:.3rem;padding:.25rem 0}.annotation-style-options button{width:1.45rem;height:1.45rem;min-height:0;padding:0;border:1px solid #777;border-radius:50%;cursor:pointer}.annotation-style-options button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}.annotation-style-yellow{background:#ffd349}.annotation-style-green{background:#6fcd86}.annotation-style-blue{background:#59a6f2}.annotation-style-pink{background:#f27fb7}
+.book-scope-option select{min-width:0}
+.corpus-options-area{display:block;max-width:none}
+.corpus-options-area>h3{margin:0 0 10px}
+.corpus-scope-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.corpus-scope-grid>.book-scope-option{flex:0 1 250px}
+.corpus-reference-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;max-width:760px;margin-top:16px}
+.reader-secondary{color:var(--muted);font-style:italic;margin:.2rem 0}.reader-translation{margin:.25rem 0;color:var(--muted)}.translation-credit{display:block;margin:-.1rem 0 .4rem;color:var(--muted);font-size:.78em;line-height:1.4;overflow-wrap:anywhere}.translation-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.external-parallel-translation{color:var(--muted)}.external-parallel-translation small{display:none}
+.reader-token-strip button{border:0;background:transparent;padding:.16rem .22rem;font:inherit;color:inherit}.reader-token-strip button:hover{background:var(--accent2)}.reader-token-strip .target-token{background:#f5cd61;color:#282014;border-radius:4px;font-weight:700}.reader-token-strip button small{display:block;font-size:1.05rem;line-height:1.15;font-weight:400}.ugaritic-script{font-family:"Noto Sans Ugaritic","Segoe UI Historic",sans-serif;font-style:normal;letter-spacing:.08em}
+.source-token,.catss-token,.witness-token{display:inline;margin:0;padding:0;border:0;background:transparent;font:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;cursor:pointer;user-select:text}.source-token.selected-token,.catss-token.selected-token,.witness-token.selected-token,.source-token.aligned-token{background:color-mix(in srgb,#f5cd61 55%,transparent);box-shadow:inset 0 -1px #b68d22}.source-token:focus-visible,.catss-token:focus-visible,.witness-token:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+.lxx-profile{border:1px solid var(--border);border-radius:8px;padding:.8rem;margin:.8rem 0;background:var(--panel)}.lxx-profile header{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}.lxx-profile h4{margin:0}.lxx-profile-filters{display:flex;gap:.6rem;flex-wrap:wrap;margin:.65rem 0}.lxx-profile-filters label{display:flex;gap:.35rem;align-items:center;font-size:.85rem}.lxx-profile-filters input{width:8rem}.lxx-profile-counts{display:flex;gap:1rem;flex-wrap:wrap;margin:.5rem 0}.lxx-profile-counts div{display:flex;gap:.3rem}.lxx-profile-counts dt{font-weight:600}.lxx-profile-counts dd{margin:0;font-variant-numeric:tabular-nums}.lxx-profile-entries{display:grid;gap:.35rem}.lxx-profile-entries article{border-top:1px solid var(--border);padding-top:.35rem}.lxx-profile-entries article>button{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:.4rem;width:100%;text-align:left;border:0;background:transparent;padding:.25rem;cursor:pointer}.lxx-profile-entries article>button:hover{background:var(--hover)}.lxx-profile-entries small{color:var(--muted)}.lxx-profile-occurrences{padding:.35rem .6rem;font-size:.86rem;background:var(--surface);max-height:14rem;overflow:auto}.lxx-profile-occurrences>div{padding:.15rem 0}
+.reader-word-detail{position:fixed;right:1rem;bottom:1rem;width:min(400px,calc(100% - 2rem));max-height:min(65vh,calc(100% - 3rem));overflow:auto;background:var(--panel);border:1px solid var(--border);box-shadow:0 12px 40px #0003;border-radius:12px;padding:1rem;z-index:8}.reader-word-detail header,.reader-word-detail footer{display:flex;justify-content:space-between;gap:.5rem}.reader-word-detail dl>div{display:grid;grid-template-columns:7rem 1fr;margin:.4rem 0}.reader-word-detail dd{margin:0}
+.reader-loading{display:grid;place-items:center}.reader-loading>div{padding:2rem 3rem;border:1px solid var(--border);border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}
+.condition input,.composer textarea{unicode-bidi:plaintext}
+.library-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:0 0 14px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}.library-filters label{display:grid;gap:4px;font-size:12px}.library-filters input{padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+@media(max-width:800px){.reader-line{grid-template-columns:3rem 1fr}.column-context{max-width:15rem}}
+.library-workspace{min-height:0;overflow:auto}.library-workspace>.section-header select{min-width:220px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--panel)}.library-finder{position:relative;max-width:760px;margin-bottom:14px}.library-finder label{display:grid;gap:5px;font-weight:650}.library-finder input{padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--panel)}.library-suggestions{position:absolute;left:0;right:0;top:100%;z-index:9;max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}.library-suggestions button,.library-list>button{width:100%;display:flex;justify-content:space-between;gap:16px;text-align:left;background:var(--panel);border:0;border-radius:0;border-bottom:1px solid var(--border);padding:11px 13px}.library-suggestions button.active,.library-suggestions button:hover,.library-list>button:hover{background:var(--accent2)}.library-suggestions small,.library-list small{display:block;color:var(--muted);margin-top:3px}.library-breadcrumb{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}.library-breadcrumb button{border:0;background:transparent;color:var(--accent);padding:4px}.library-breadcrumb button+button:before,.library-breadcrumb span:before{content:' / ';color:var(--muted);margin-right:5px}.library-list{border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--panel);margin-bottom:12px}.library-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}.library-workspace>.document-reader{padding-top:0}
+.topbar-actions{display:flex;gap:8px}.split-workspaces{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}.workspace-pane{position:relative;transform:translateZ(0);min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid transparent}.workspace-pane.active-pane{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}.pane-header{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12px}.pane-header button{border:0;padding:2px 6px;background:transparent}.workspace-pane>.workspace,.workspace-pane>.chat,.workspace-pane>.library-workspace{min-height:0;flex:1;overflow:auto}.split-divider{width:6px;background:var(--border);cursor:col-resize;touch-action:none}.split-divider:hover{background:var(--accent)}.is-split .workspace,.is-split .chat{padding-left:16px;padding-right:16px}.is-split .document-reader{padding-left:12px;padding-right:12px}.is-split .reader-toolbar{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;flex-wrap:nowrap}.is-split .reader-navigation{order:initial;width:auto;min-width:0}.is-split .reader-navigation button{white-space:nowrap}.is-split .reader-toolbar-actions{justify-self:end}.reader-toolbar-actions{display:flex;gap:6px}.context-panel footer>div{display:flex;gap:6px}.library-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--border)}.library-entry>button:first-child{width:100%;display:flex;justify-content:space-between;gap:16px;text-align:left;background:var(--panel);border:0;border-radius:0;padding:11px 13px}.library-entry:hover{background:var(--accent2)}.library-entry:hover>button{background:transparent}.library-split-action{margin:6px;font-size:12px;white-space:nowrap}
+.workspace-pane:not(.active-pane) .reader-word-detail{display:none}
+.bdb-word-detail-section{margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--border)}.bdb-word-detail-section h4{margin:.1rem 0 .55rem}.bdb-detail-entry,.bdb-candidate-list article{margin:.55rem 0}.lexicon-entry-heading{display:flex;flex-flow:row nowrap;align-items:center;gap:.55rem;direction:ltr;max-width:100%;overflow-x:auto}.lexicon-entry-heading>strong,.lexicon-entry-heading>button{flex-shrink:0}.lexicon-entry-heading>button{margin:0;padding:4px 8px;font-size:.85em;white-space:nowrap}.bdb-candidate-list{display:grid;gap:.35rem}.bdb-candidate-list article+article{padding-top:.55rem;border-top:1px solid var(--border)}.bdb-reader-text{font-size:var(--library-source-font-size);line-height:1.65}.bdb-article{max-width:78ch;margin:0 auto}.bdb-structured-entry{margin-block:1em}.bdb-entry-block{display:block}.bdb-entry-block+.bdb-entry-block{margin-top:.9em}.bdb-entry-stem>b:first-child,.bdb-entry-stem>strong:first-child,.bdb-entry-sense>b:first-child,.bdb-entry-sense>strong:first-child{font-weight:700}.bdb-article a{color:var(--accent)}.bdb-article a[data-bdb-scripture-link][aria-disabled=true]{color:inherit;text-decoration:underline dotted;cursor:not-allowed}.bdb-article img,.bdb-article script,.bdb-article iframe{display:none}
+
+/* The application shell owns the viewport; each workspace pane owns its scroll. */
+html,body,#root{height:100%;overflow:hidden}
+.app-shell{height:100dvh;min-height:0;overflow:hidden}
+.main-panel{min-height:0;overflow:hidden}
+.sidebar{min-height:0;overflow:hidden;justify-content:initial}
+.sidebar-corpus-area{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
+.sidebar-footer{flex:none;padding-top:12px}
+.workspace-pane-scroll{min-width:0;min-height:0;flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.workspace-pane[hidden],.workspace-pane-scroll[hidden],.split-divider[hidden]{display:none}
+.workspace-pane-scroll>.workspace,.workspace-pane-scroll>.chat,.workspace-pane-scroll>.library-workspace{min-height:100%;overflow:visible}
+.library-workspace>.document-reader{max-width:1400px}
+.split-sticky-search{position:sticky;top:0;z-index:9;display:flex;gap:6px;padding:7px 10px;background:var(--panel);border:1px solid var(--border);box-shadow:0 3px 10px #0002}
+.split-sticky-search[hidden]{display:none}
+.split-sticky-search input{min-width:0;flex:1}
+.reader-sticky-controls{position:sticky;top:var(--reader-toolbar-height,3.4rem);z-index:3;display:flow-root;background:var(--bg)}
+.reader-sticky-controls:has(.find-in-document){display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.reader-sticky-controls .library-reading-width-divider{flex:0 0 100%}
+.reader-sticky-controls:has(.translation-toggles){display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:3.75rem auto;column-gap:.4rem;row-gap:0}
+.reader-sticky-controls:has(.translation-toggles) .translation-toggles{grid-column:1;grid-row:1;align-self:center;margin:0}
+.reader-sticky-controls:has(.translation-toggles) .find-in-document{grid-column:2;grid-row:1;align-self:center}
+.reader-sticky-controls:has(.translation-toggles) .library-reading-width-divider{grid-column:1/-1;grid-row:2}
+.reader-heading-primary{padding-bottom:0;border-bottom:0}
+.reader-heading-details{padding-top:.5rem}
+.reader-heading-details:empty{display:none}
+.annotation-note-indicator{padding:0 2px;border:0;background:transparent;cursor:pointer;vertical-align:super}
+.annotation-note-indicator:hover,.annotation-note-indicator:focus-visible{color:#784900;outline:1px solid currentColor;border-radius:3px}
+.lxx-profile-filters select{min-width:0;max-width:100%}
+.lxx-profile-occurrences footer{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.corpus-pagination{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border)}
+.lxx-correspondence-summary{margin:.35rem 0;line-height:1.4}.lxx-correspondence-summary span,.lexicon-entry-meaning{font-family:inherit;font-size:inherit;font-weight:400;font-style:normal;color:var(--muted)}.lexicon-entry-meaning{margin:.25rem 0;line-height:1.4}
+.bdb-entry-navigation{display:flex;gap:.4rem}.bdb-entry-navigation button{white-space:nowrap}
+.corpus-bdb{container-type:inline-size}
+.document-reader>.reader-toolbar,.document-reader>.reader-toolbar:has(.reader-quick-nav){display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden}
+/* Every Library reader keeps one toolbar row; a narrow pane scrolls it horizontally instead of overlapping controls. */
+.document-reader>.reader-toolbar>*{flex:0 0 auto;width:max-content;max-width:none;flex-wrap:nowrap}
+.document-reader>.reader-toolbar>:not(.reader-toolbar-leading):not(.reader-toolbar-actions){margin-inline:auto}
+.document-reader>.reader-toolbar>.reader-toolbar-actions{margin-inline-start:auto}
+.document-reader>.reader-toolbar .reader-toolbar-leading>.reader-quick-nav{flex:0 0 148px}
+.document-reader>.reader-toolbar .reader-navigation span{max-width:none}
+.codex-model-picker{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px;font-size:12px}
+.codex-model-picker select{max-width:220px}.codex-model-picker small{color:var(--danger)}
+.find-in-document{flex:1 1 18rem;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:.35rem;padding:.4rem;background:var(--bg)}.find-in-document input{width:min(24rem,55%);min-width:4rem;padding:.42rem .55rem;border:1px solid var(--border);border-radius:6px;background:var(--panel)}.find-in-document span{min-width:3.8rem;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}.find-in-document button{padding:.35rem .55rem}
+.find-in-document{box-sizing:border-box;min-width:0}.find-in-document input{flex:1;min-width:0;width:auto}.find-in-document span{min-width:2.8rem}.find-in-document button{flex:none}
+.library-finder>.character-palette{margin:.35rem 0 0}.library-finder>.character-palette .character-popover{top:100%}
+@media(max-width:760px){.bdb-entry-navigation{order:3;width:100%;justify-content:center}.find-in-document input{width:100%}}
+
+/* Corpus selection keeps native checkbox semantics while the book shows its state. */
+.corpus-row{position:relative;cursor:pointer;}
+.corpus-row input{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)}
+.corpus-row.selected{background:color-mix(in srgb,var(--accent) 38%,var(--side));font-weight:650}
+.corpus-row.selected:hover{background:color-mix(in srgb,var(--accent) 48%,var(--side))}
+.corpus-row:has(input:disabled){cursor:not-allowed}
+.corpus-book{position:relative;display:inline-block;flex:none;width:22px;height:22px;color:var(--sideText)}
+.corpus-book svg{position:absolute;inset:0;width:100%;height:100%;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:center;transition:opacity .18s ease,transform .18s ease}
+.corpus-book-open{opacity:0;transform:scaleX(.55)}
+.corpus-row.selected .corpus-book-closed{opacity:0;transform:scaleX(.55)}
+.corpus-row.selected .corpus-book-open{opacity:1;transform:scaleX(1)}
+.corpus-row input:focus-visible+.corpus-book{outline:2px solid var(--sideText);outline-offset:3px;border-radius:2px}
+@media(prefers-reduced-motion:reduce){.corpus-row,.corpus-book svg{transition:none}}
+
+/* The compact library mark and editorial sidebar type fit within both sidebar widths. */
+.sidebar h1.sidebar-brand{display:flex;align-items:center;gap:7px;min-width:0;font-family:Georgia,"Times New Roman","Noto Serif",serif;font-size:19px;font-weight:700;line-height:1.15;letter-spacing:-.035em}
+.sidebar-brand-icon{width:22px;height:22px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-brand span{min-width:0;white-space:nowrap}
+@media(max-width:1080px){.sidebar h1.sidebar-brand{font-size:17.5px;gap:5px}.sidebar-brand-icon{width:20px;height:20px}}
+.sidebar h2,.corpus-row .corpus-name{font-family:Georgia,"Times New Roman","Noto Serif",serif}
+.corpus-row .corpus-name{font-size:15px;line-height:1.2}
+
+.topbar .segmented button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+/* The three mode buttons share one width (the widest label, e.g. English 'Local Search'), so none looks longer than the others. */
+.app-shell>.topbar>.segmented{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.topbar-icon{display:block;width:18px;height:18px;flex:none}
+.topbar-settings{display:grid;place-items:center;width:34px;height:34px;padding:0}
+.topbar-settings .topbar-icon{width:19px;height:19px}
+
+.app-shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)}
+.app-shell.sidebar-collapsed>.sidebar{visibility:hidden;overflow:hidden;padding:0;pointer-events:none}
+.sidebar{min-width:0;overflow:hidden;padding-left:0;padding-right:0}
+.sidebar>div{width:224px;margin-left:18px;margin-right:18px;flex-shrink:0}
+@media(max-width:1080px){.sidebar>div{width:204px}}
+.workspace-pane-scroll{overflow-anchor:none}
+.split-divider{min-width:0;width:100%}
+.split-workspaces:not(.is-split) .split-divider{pointer-events:none}
+/* Only Word Detail arrival animates; token replacement and dismissal are immediate. */
+.reader-word-detail{opacity:1;translate:0 0;transition:opacity 180ms ease-out,translate 180ms cubic-bezier(.2,.7,.2,1)}
+@starting-style{.reader-word-detail{opacity:0;translate:0 8px}}
+.async-loading-status{position:absolute;z-index:12;top:3.5rem;right:1rem;pointer-events:none;display:flex;align-items:center;gap:.5rem;width:max-content;max-width:100%;padding:.38rem .65rem;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--muted);font-size:.82rem;box-shadow:0 2px 8px #0000000d}
+/* Library phase 2: registry-backed volumes and API-backed contents. */
+.library-workspace.library-browser{animation:none}
+.library-browser:not(.has-reader){padding:18px 26px 50px}
+.library-catalog-toolbar{position:sticky;top:0;z-index:10;display:block;padding:8px 0 16px;background:var(--bg);border-bottom:1px solid var(--border)}
+.library-catalog-toolbar h1{margin:0;font:600 1.45rem Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+.library-catalog-toolbar .library-finder{flex:1;min-width:0;max-width:660px;margin:12px 0 0}
+.library-finder-controls{display:flex;gap:6px;align-items:stretch;min-width:0}
+.library-finder-controls label{flex:1;min-width:60px}
+.library-finder-controls input{width:100%;min-width:0;padding:8px 10px}
+.library-finder-controls select{width:130px;max-width:32%;min-width:65px;padding:6px;border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+.library-finder-controls>button{flex:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.library-navigation-bar{display:flex;align-items:center;gap:6px;min-width:0;margin:10px 0}
+.library-navigation-bar>.library-breadcrumb{margin:0;min-width:0}
+.library-navigation-bar>button{padding:4px 10px}
+.library-catalog{padding:24px 0}
+.library-volume-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:26px 24px;align-items:stretch}
+.library-volume{position:relative;isolation:isolate;container-type:inline-size;min-width:0;height:252px;padding:0 6px 5px 0;border:0!important;border-radius:3px 7px 7px 3px;background:transparent;text-align:left;box-shadow:2px 5px 8px #00000018}
+.volume-cover{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:18px 15px 15px 30px;border:1px solid var(--volume-trim);border-left:0;border-radius:2px 6px 6px 2px;background-color:var(--volume-paper);color:var(--volume-ink);box-shadow:inset 4px 0 6px #00000015}
+.volume-spine{position:absolute;z-index:3;left:0;top:0;bottom:5px;width:15px;border-radius:3px 0 0 3px;background:var(--volume-spine);color:var(--volume-ink);box-shadow:inset -2px 0 2px #0003;display:flex;align-items:center;justify-content:center}
+.volume-spine>span{writing-mode:vertical-rl;font:600 8px/1 Georgia,serif;letter-spacing:.12em}
+.volume-cover>strong{font:600 22px/1.15 Georgia,"Times New Roman",serif;overflow-wrap:anywhere;margin:auto 0 7px;letter-spacing:-.025em}
+.volume-category{font-size:9px;letter-spacing:.08em}
+.volume-mark{font:400 26px/1.3 Georgia,"Times New Roman",serif;opacity:.48;margin:12px 0 7px;min-height:34px}
+.volume-subtitle{font-size:11px;line-height:1.3;min-height:29px;margin-bottom:8px}
+.volume-rule{height:1px;background:var(--volume-trim);width:34px;margin-bottom:9px}
+.volume-pages{position:absolute;inset:5px 0 0 15px;z-index:1;border:1px solid var(--border);border-radius:0 5px 5px 0;background:repeating-linear-gradient(to bottom,#dfd8c7 0,#dfd8c7 2px,#b9b2a4 3px,#dfd8c7 4px)}
+.volume-family-codex .volume-cover{outline:1px solid color-mix(in srgb,var(--volume-trim) 40%,transparent);outline-offset:-7px;background-image:repeating-linear-gradient(92deg,transparent 0,transparent 3px,#ffffff03 3px,#ffffff03 4px)}
+.volume-family-manuscript .volume-cover{border-radius:3px 9px 9px 3px;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 5px,#755b4706 5px,#755b4706 6px)}
+.volume-family-tablet .volume-cover{border-radius:3px 9px 6px 3px;background-image:repeating-linear-gradient(115deg,transparent 0,transparent 18px,#00000006 18px,#00000006 19px);box-shadow:inset 0 0 0 5px #00000005,inset 5px 0 8px #00000015}
+.volume-family-tablet .volume-mark{font:600 20px/1.7 Georgia,serif;letter-spacing:.08em;border-bottom:1px solid var(--volume-trim);width:max-content}
+.volume-family-papyrus .volume-cover{background-image:repeating-linear-gradient(0deg,transparent 0,transparent 4px,#7b602b09 4px,#7b602b09 5px),repeating-linear-gradient(90deg,transparent 0,transparent 12px,#7b602b05 12px,#7b602b05 13px);border-right:3px double var(--volume-trim)}
+.reference-volume{padding-right:9px}
+.reference-volume .volume-cover{border-top:4px double var(--volume-trim);border-bottom:4px double var(--volume-trim);padding-left:35px}
+.reference-volume .volume-spine{width:21px;box-shadow:inset -4px 0 4px #0004}
+.reference-volume .volume-cover>strong{letter-spacing:.06em}
+.library-volume:hover:not(:disabled){box-shadow:2px 5px 10px #00000035}
+.library-volume:hover:not(:disabled) .volume-cover{outline:2px solid var(--volume-trim);outline-offset:-5px}
+.library-volume:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+.library-volume:disabled{opacity:.5;filter:grayscale(.8);box-shadow:none;cursor:not-allowed}
+.catalog-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catalog-view-toggle{display:flex;gap:0;margin-left:auto}
+.catalog-view-toggle button{font-size:12.5px;font-weight:600;padding:7px 12px;white-space:nowrap;border-radius:0;background:var(--panel);color:var(--muted);box-shadow:none;transition:box-shadow .16s ease,background-color .16s ease,color .16s ease}.catalog-view-toggle button+button{margin-left:-1px}
+.catalog-view-toggle button:first-child{border-radius:6px 0 0 6px}
+.catalog-view-toggle button:last-child{border-radius:0 6px 6px 0}
+/* Joined key buttons (Book/List View, 메모·하이라이트·북마크 filters): flat at rest, pushed in with the theme colour when on. */
+.catalog-view-toggle button[aria-pressed=true],.catalog-view-toggle button[aria-pressed=true]:hover{position:relative;z-index:1;background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:inset 0 2px 4px #0005}.catalog-view-toggle button:hover:not([aria-pressed=true]){color:var(--text)}.catalog-view-toggle button:active:not([aria-pressed=true]){box-shadow:inset 0 2px 4px #0003}
+.catalog-view-toggle button:focus-visible,.library-corpus-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Classical Greek [시대별][저자별]: settings-style segmented buttons between [문헌 찾기] and [구절 검색] */
+.library-finder-controls>.classical-catalog-switch{flex:none;align-self:flex-end;flex-wrap:nowrap;gap:6px;padding:0 0 1px}
+.library-finder-controls>.classical-catalog-switch button{height:35px}
+.library-corpus-list{display:grid;gap:0;border:1px solid var(--border);border-radius:8px;overflow:clip}
+.library-corpus-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;text-align:left;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:9px 12px}
+.library-corpus-row:last-child{border-bottom:0}
+.library-corpus-row:focus-visible{outline-offset:-3px}
+.library-corpus-row:hover:not(:disabled){background:var(--accent2)}
+/* Corpus whose database is missing: listed last, slightly grey text and background (list and book view). */
+.library-corpus-row.corpus-unavailable{color:var(--muted);background:color-mix(in srgb,var(--muted) 10%,var(--bg));cursor:not-allowed}
+.library-corpus-row.corpus-unavailable .catalog-list-marker{filter:grayscale(1);opacity:.55}
+.library-volume.corpus-unavailable{filter:grayscale(.85);opacity:.55;cursor:not-allowed}
+.library-corpus-row strong{font-size:16px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catalog-list-marker{flex:0 0 40px;text-align:center;padding:5px 2px;border-radius:3px;font:600 10px/1.2 Georgia,serif}
+.catalog-list-arrow{margin-left:auto;color:var(--muted)}
+@container(max-width:180px){.volume-subtitle{display:none}.volume-cover>strong{font-size:20px}.volume-mark{font-size:23px}.volume-cover{padding-right:12px}}
+.library-entry-label{min-width:0}
+.library-intro{color:var(--muted);margin:10px 0;font-size:14px}
+.about-subtitle{color:var(--muted);font-size:14px;line-height:1.5;margin:-4px 0 18px}
+.bdb-entry-major{border-top:1px solid var(--border);padding-top:.35em}
+.bdb-entry-stem,.bdb-entry-major{margin-top:.65em}
+.bdb-entry-sense{padding-inline-start:1em}
+.bdb-entry-subsense{padding-inline-start:2em}
+.bdb-entry-block+.bdb-entry-sense,.bdb-entry-block+.bdb-entry-subsense{margin-top:.35em}
+.finder-corpus-label{font-weight:650;letter-spacing:.05em;color:var(--accent)}
+.library-browser.has-reader .library-navigation-surface>.document-reader{max-width:1400px}
+@media(max-width:1080px){.library-browser:not(.has-reader){padding:12px 16px 35px}}
+.is-split .library-catalog-toolbar{gap:10px;flex-wrap:wrap}
+.is-split .library-catalog-toolbar .library-finder{flex-basis:100%;max-width:none}
+
+.is-split .library-volume-grid{gap:18px 16px}
+.is-split .library-volume{height:205px}
+.is-split .library-split-action{max-width:70px;white-space:normal}
+/* Fixed scrollbar geometry; JS fades the inherited color without relying on
+   unsupported pseudo-element transitions. No hover track or enlargement. */
+::-webkit-scrollbar{width:8px;height:6px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+/* Reset at every element so a parent's activity never reveals nested bars. */
+*{--eduba-scroll-opacity-x:0;--eduba-scroll-opacity-y:0}
+::-webkit-scrollbar-thumb{border-radius:999px;background:transparent}
+::-webkit-scrollbar-thumb:horizontal{background:color-mix(in srgb,var(--text) calc(var(--eduba-scroll-opacity-x,0) * 38%),transparent)}
+::-webkit-scrollbar-thumb:vertical{background:color-mix(in srgb,var(--text) calc(var(--eduba-scroll-opacity-y,0) * 38%),transparent)}
+.annotation-editor{box-sizing:border-box;transform:none;animation:annotation-popup-in 110ms ease-out both}
+.annotation-editor-closing{animation:annotation-popup-out 80ms ease-in both}
+/* quicker note popup (user: 220 ms from 22 % felt sluggish): 110 ms from 50 % */
+@keyframes annotation-popup-in{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@keyframes annotation-popup-out{from{opacity:1;scale:1}to{opacity:0;scale:.5}}
+@media(prefers-reduced-motion:reduce){
+  .motion-presence,.modal-backdrop .modal{translate:none!important;scale:none!important}
+  .workspace-pane-secondary{transform:none!important}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+}
+/* Codex toolbar row: model/reasoning on the left, compact conversation selector + delete + new on the right. */
+.chat-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.chat-toolbar .codex-model-picker{margin:0}
+.conversation-controls{display:flex;align-items:center;gap:6px;min-width:0;margin-inline-start:auto}
+.conversation-select{width:clamp(10rem,24vw,18rem);min-width:0;text-overflow:ellipsis}
+.conversation-delete.confirm{color:#b3261e}
+/* Delitzsch Hebrew NT line under Greek NT verses: verse-level supplementary text (no token/morphology UI), same Hebrew face as BHS, same line height as the other translation lines. */
+.document-reader .parallel-translation.delitzsch-hebrew,.document-reader .parallel-translation.bhs-witness-hebrew{font-family:Georgia,"Times New Roman",serif;font-size:1.23rem;line-height:1.55;text-align:right;unicode-bidi:isolate;font-feature-settings:normal}
+.document-reader.library-font-scaled .parallel-translation.delitzsch-hebrew,.document-reader.library-font-scaled .parallel-translation.bhs-witness-hebrew{font-size:var(--library-hebrew-font-size)}
+/* SP/DSS witness lines use the BHS Hebrew family and size above; only the DSS manuscript label and sigla are small and muted. */
+.dss-witnesses{display:flow-root}.dss-witnesses .dss-designation,.sp-hebrew .dss-designation,.aleppo-hebrew .dss-designation,.targum-hebrew .dss-designation,.source-context .witness-label{font-family:inherit;font-size:.62em;color:var(--muted);letter-spacing:.02em;unicode-bidi:isolate;margin-inline-start:.35em}
+.dss-witnesses .dss-mark{color:var(--muted);opacity:.75}
+.dss-witnesses .dss-more{display:block;margin-inline-start:auto;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:0 2px}.dss-witnesses .dss-more:hover,.dss-witnesses .dss-more:focus-visible{color:var(--accent);text-decoration:underline} /* same Hebrew size as the BHS text (tuned against LXX/KRV/WEB) */
+/* Corpus availability: no status dot. A corpus whose database is missing or invalid is shown in grey (name and book icon);
+   rows still being checked keep their normal colour so startup does not flash grey. */
+.corpus-row.missing,.corpus-row.invalid{color:color-mix(in srgb,var(--sideText) 42%,var(--side))}
+.corpus-row.missing .corpus-book,.corpus-row.invalid .corpus-book{opacity:.45}
+
+/* Aleppo witness line: every difference from Leningrad/BHS gets the same red underline; the apparatus status marker sits small at the word's top-left. */
+.aleppo-hebrew .aleppo-word{position:relative}
+.aleppo-hebrew .aleppo-word.aleppo-differs,.sp-hebrew .witness-token.witness-differs{text-decoration-line:underline;text-decoration-color:var(--aleppo-difference,#c62828);text-decoration-thickness:2px;text-underline-offset:.28em;text-decoration-skip-ink:none}
+.aleppo-hebrew .aleppo-marker,.corpus-aleppo .aleppo-marker{position:absolute;top:-.1em;left:-.15em;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.4em;font-weight:600;line-height:1;color:var(--manuscript-mark,var(--accent));direction:ltr;unicode-bidi:isolate}
+.aleppo-apparatus-detail dl+dl{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border)}
+.aleppo-apparatus-detail .aleppo-apparatus-original{font-size:.946rem;line-height:1.5;white-space:pre-wrap}
+.aleppo-apparatus-detail .aleppo-apparatus-source{font-size:11px;margin:.6rem 0 0}
+
+/* BHS Reader, Hebrew witnesses (BHS, Aleppo, SP, DSS): tighter leading inside one manuscript's line(s), and the removed leading
+   (0.15em per line) moved into the gap between manuscripts, so a one-line verse keeps its total height but witnesses separate visually. */
+.document-reader.corpus-bhs .reader-line .source-context{line-height:1.4;margin-block-start:calc(.25rem + .075em);margin-block-end:calc(.25rem + .15em)}
+/* Reserve only a three-digit verse-number gutter, shared by RTL source and LTR witnesses. */
+.document-reader:is(.corpus-bhs,.corpus-aleppo,.corpus-lxx,.corpus-nt,.corpus-mishnah) .reader-line{grid-template-columns:3ch minmax(0,1fr);column-gap:.5rem}
+.document-reader:is(.corpus-bhs,.corpus-aleppo,.corpus-lxx,.corpus-nt) .reader-line-label{font-size:1.25rem}
+.document-reader.corpus-bhs .parallel-translation.bhs-witness-hebrew{line-height:1.4;margin-block:calc(.35rem + .075em)}
+.document-reader.corpus-aleppo .reader-line .source-context{line-height:1.4}
+/* DSS previously used flow-root, preventing sibling margin collapse and doubling the gap.
+   Keep the semantic grouping but let its paragraphs participate in the same flow as SP/Aleppo/Tg. */
+.document-reader.corpus-bhs .dss-witnesses{display:contents}
+.dss-witnesses .dss-more{display:inline-block;vertical-align:baseline;margin-inline-start:.5em;font:12px/1.4 system-ui,sans-serif}
+
+/* BDB full article opened at a Word Detail entry: the matched lexical entry is marked and scrolled into view under the sticky toolbar. */
+.bdb-reader-text .bdb-focus-target{scroll-margin-top:calc(var(--reader-toolbar-height,3.4rem) + 1rem);border-inline-start:3px solid var(--accent);padding-inline-start:.6rem;background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:3px}
+/* Local Search conditions follow the search card's own width (Split View panes are narrow even in a wide window): when the
+   card cannot fit select + operator + input, the input takes its own full row instead of running off the card. */
+.query-card{container-type:inline-size}
+@container (max-width:640px){.condition{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.condition input{grid-column:1/-1}.condition select{min-width:0}}
+/* The character popover is sized to the box it opens in (search card, Library finder, Codex composer), not to the window,
+   so in a narrow Split View pane the letters wrap inside the pane instead of running off it. */
+.library-finder,.composer{container-type:inline-size}
+.character-popover{min-width:min(360px,calc(100cqi - 36px));max-width:min(680px,80vw,calc(100cqi - 36px))}
+/* Aleppo/SP/DSS toggles in a BHS chapter without that witness: greyed and not clickable (no tooltip). */
+.translation-toggles .witness-toggle:disabled{color:var(--muted);background:transparent;border-color:var(--border);opacity:.62;cursor:default}
+/* BDB/LSJ entry toolbar (0.5.13/0.5.20 policy): Previous/Next Entry centred on the toolbar in one row. Equal side columns centre the
+   navigation whenever both sides fit; otherwise the sides take only their own width and the row scrolls (never overlaps or wraps). */
+.document-reader>.reader-toolbar:has(>.bdb-entry-navigation){display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center}
+.document-reader>.reader-toolbar:has(>.bdb-entry-navigation)>.bdb-entry-navigation{margin-inline:0;justify-self:center}
+.document-reader>.reader-toolbar:has(>.bdb-entry-navigation)>.reader-toolbar-actions{margin-inline-start:0;justify-self:end}
+
+.source-context .witness-label{font-weight:400;user-select:none;margin-inline-start:0;margin-right:.5em}
+.aleppo-apparatus-original .aleppo-siglum,.apparatus-translation .aleppo-siglum,.apparatus-popover .aleppo-siglum{display:inline;padding:0;border:0;background:none;box-shadow:none;border-radius:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
+.aleppo-apparatus-original .aleppo-siglum[aria-pressed="true"]{background:var(--accent2);border-radius:3px}
+.aleppo-siglum-meaning{grid-column:1/-1;margin:.35rem 0 0;font-size:.85em;color:var(--muted)}
+/* Verse memo margin (design A): small muted text with a rule on the text side, no box; a faint background only while editing. */
+.document-reader.memo-on{position:relative}
+.document-reader.memo-on .reader-sticky-controls::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;background:var(--bg);z-index:-1;pointer-events:none}
+.document-reader.memo-on>.reader-toolbar{box-shadow:0 0 0 100vw var(--bg);clip-path:inset(0 -100vw)}
+.memo-toggle-slot{display:flex;align-items:center;flex:none;min-height:3.75rem}
+.memo-toggle-slot .memo-toggle{font-size:12px;padding:5px 7px}
+/* Mishnah [BHS] toggle: same slot and size as [메모] and the BHS relation toggles */
+.mishnah-bhs-toggle-slot{display:flex;align-items:center;flex:none;min-height:3.75rem}
+.mishnah-bhs-toggle-slot .parallels-toggle{font-size:12px;padding:5px 7px}
+/* Find/Memo/relation ordering belongs to the common inline toolbar in parallels.css. */
+.document-reader.memo-on .reader-unit{position:relative}
+/* The box spans the whole verse height, so a double-click anywhere in the verse's left whitespace starts a memo. */
+.memo-margin{position:absolute;top:.5rem;right:calc(100% + 16px);width:var(--memo-width);height:calc(100% - .8rem);min-height:1.7em;overflow-y:auto;overscroll-behavior:contain;
+  box-sizing:border-box;padding:2px 10px 2px 6px;border-right:2px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  font:var(--memo-font-size,13px)/1.45 -apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--muted);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;border-radius:2px}
+.memo-margin:not(.has-note):not(.editing){border-right-color:transparent}
+.memo-margin .memo-add{display:block;text-align:right;font-size:.92em;opacity:0;transition:opacity .12s}
+.memo-margin:not(.has-note):hover .memo-add{opacity:.7}
+.memo-margin.has-note{cursor:pointer}
+/* editing never grows past the verse: the box keeps the verse height and scrolls (no overlap with the next verse's memo) */
+.memo-margin.editing{background:color-mix(in srgb,var(--accent) 7%,transparent);overflow-y:auto;z-index:4}
+/* no resize grip: the field grows with its text (field-sizing) */
+.memo-margin.editing textarea{display:block;width:100%;min-height:100%;box-sizing:border-box;resize:none;field-sizing:content;border:0;outline:0;background:transparent;font:inherit;color:var(--text);padding:0}
+/* Too little whitespace (or placement "under the verse"): the memo sits under its verse at its full height — every memo as tall as its text. */
+.document-reader.memo-below .memo-margin{position:static;width:auto;height:auto;max-height:none;overflow:visible;margin:.25rem 0 .35rem 2.2rem;border-right:0;border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:2px 8px}
+.document-reader.memo-below .memo-margin:not(.has-note):not(.editing){border-left-color:transparent;min-height:.8em;margin-block:0;padding-block:0}
+.document-reader.memo-below .memo-margin:not(.has-note):not(.editing) .memo-add{line-height:.8em}
+.document-reader.memo-below .memo-margin.editing{max-height:none}
+.document-reader.memo-below .memo-margin.editing textarea{min-height:3.5em}
+/* Notes & Highlights collection (Library volume): plain sections per corpus. */
+.annotation-collection{max-width:min(100%,980px);margin:0 auto;padding:1.2rem 1.4rem 3rem}
+.annotation-collection-header{display:grid;gap:.6rem;margin-bottom:1.2rem}
+.annotation-collection-header>button{justify-self:start}
+.annotation-collection-header h1{margin:.2rem 0 0}
+.annotation-collection-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.annotation-collection-search{position:relative;flex:1 1 16rem;min-width:0;display:flex;align-items:center}
+.annotation-collection-search::before{content:"";position:absolute;left:11px;width:13px;height:13px;background:var(--muted);opacity:.75;pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M10.5 10.5 15 15' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M10.5 10.5 15 15' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.annotation-collection-search input{width:100%;min-width:0;height:34px;padding:0 12px 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-size:13px;box-shadow:inset 0 1px 2px #0000000d;transition:border-color .16s ease,box-shadow .16s ease}
+.annotation-collection-search input::placeholder{color:var(--muted)}
+.annotation-collection-search input:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+.annotation-collection-search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.annotation-collection-search:focus-within::before{background:var(--accent);opacity:1}
+.annotation-parallel-corpora>.annotation-collection-group+.annotation-collection-group{margin-top:.25rem}
+.annotation-collection-group{margin:1.4rem 0}
+.annotation-collection-group h2{font-size:1.05rem;margin:0 0 .4rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}
+.annotation-collection-group h2 small{color:var(--muted);font-weight:400;margin-inline-start:.1rem}
+.annotation-collection-group ul{list-style:none;margin:0;padding:0}
+.annotation-collection-item{display:flex;align-items:flex-start;gap:.5rem;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.annotation-parallel-endpoints{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.55rem .6rem}
+.annotation-parallel-endpoints button{border:0;background:transparent;color:var(--text);padding:.15rem 0;font-weight:600;cursor:pointer;text-align:left}
+.annotation-parallel-endpoints button:hover{text-decoration:underline}
+.annotation-collection-group li>button{flex:1 1 auto;min-width:0;display:grid;gap:.25rem;width:100%;text-align:left;padding:.55rem .6rem;border:0;border-radius:0;background:transparent;cursor:pointer}
+.annotation-collection-group li>button:hover:not(:disabled){background:var(--hover)}
+.annotation-collection-group li>button:disabled{cursor:default;opacity:.7}
+.annotation-collection-line{display:flex;align-items:baseline;gap:.5rem;min-width:0}
+.annotation-collection-line strong{flex:none}
+.annotation-collection-kind{flex:none;color:var(--muted);font-size:.78em;border:1px solid var(--border);border-radius:4px;padding:0 .3em}
+.annotation-collection-excerpt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-family:Georgia,"Times New Roman",serif}
+.annotation-collection-line time{flex:none;margin-inline-start:auto;color:var(--muted);font-size:.8em}
+.annotation-collection-dot{flex:none;width:.65em;height:.65em;border-radius:50%;background:var(--annotation-color,#ffd349);align-self:center}
+.annotation-collection-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--memo-font-size,13px);color:var(--text);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.annotation-collection-empty{margin-top:2rem}
+.annotation-collection-dot[data-highlight-style="yellow"]{--annotation-color:#ffd349}.annotation-collection-dot[data-highlight-style="green"]{--annotation-color:#6fcd86}.annotation-collection-dot[data-highlight-style="blue"]{--annotation-color:#59a6f2}.annotation-collection-dot[data-highlight-style="pink"]{--annotation-color:#f27fb7}
+/* Drag the memo's left edge to change the width of every memo in the Reader. */
+.memo-resize{position:absolute;left:0;top:0;bottom:0;width:8px;cursor:col-resize;z-index:1}
+.memo-resize::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}
+.memo-margin:hover .memo-resize::after,body.memo-resizing .memo-resize::after{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+body.memo-resizing{cursor:col-resize;user-select:none}
+/* Memo style B (Settings): sticky note. Empty margins stay invisible. */
+:root[data-memo-style="postit"] .memo-margin.has-note,:root[data-memo-style="postit"] .memo-margin.editing{background:#fbefb0;color:#3d3420;border:0;border-radius:2px;padding:8px 10px;box-shadow:0 3px 8px rgba(70,50,10,.22);transform:rotate(-1deg)}
+:root[data-memo-style="postit"] .memo-margin.editing textarea{color:#3d3420}
+:root[data-memo-style="postit"] .document-reader.memo-below .memo-margin.has-note,:root[data-memo-style="postit"] .document-reader.memo-below .memo-margin.editing{transform:none}
+.settings-memo{display:grid;grid-template-columns:max-content minmax(0,16rem);gap:.45rem .8rem;align-items:center}
+.annotation-collection-fold{display:flex;align-items:baseline;gap:.4rem;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.annotation-collection-fold>span{width:1em;color:var(--muted);font-size:.85em}
+.annotation-collection-fold small{color:var(--muted);font-weight:400}
+/* memo-sheet icon for notes (replaces ✎) */
+.note-icon{display:inline-block;vertical-align:-.12em}
+.annotation-note-trigger .note-icon{display:block;width:.574em;height:.574em}
+.annotation-note-indicator .note-icon{width:.85em;height:.85em}
+.volume-mark .note-icon{width:1.1em;height:1.1em}
+.annotation-collection-actions{flex:none;display:flex;gap:.35rem;padding:.5rem .2rem 0 0}
+.annotation-collection-actions button{font-size:12px;padding:3px 8px}
+.annotation-collection-actions button.armed,.annotation-note-delete.armed{border-color:var(--danger);color:var(--danger)}
+/* ORACC cuneiform lines use the app font when available, with system fallbacks. */
+.cuneiform-line{margin:.3rem 0 .2rem;font-family:"Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif;font-size:1.35em;line-height:1.6;color:var(--text);letter-spacing:.02em;overflow-wrap:anywhere}
+.cuneiform-sign.word-start{margin-inline-start:.45em}
+.cuneiform-sign.cuneiform-name,.cuneiform-sign.cuneiform-value{color:color-mix(in srgb,currentColor 72%,transparent)}
+.cuneiform-sign.cuneiform-broken-damaged{color:color-mix(in srgb,currentColor 50%,transparent)}
+.cuneiform-sign.cuneiform-broken-missing{color:color-mix(in srgb,currentColor 35%,transparent)}
+.cuneiform-sign.cuneiform-missing{font-family:-apple-system,sans-serif;font-size:.7em;color:var(--muted);vertical-align:.15em}
+.cuneiform-line.cuneiform-compact{margin:.15rem 0 0;font-size:1.15em;line-height:1.3}
+/* Period-style fonts (from the Research DB Root; fall back to Noto Sans Cuneiform when not installed) */
+.cuneiform-line[data-script="assurbanipal"]{font-family:"Eduba Assurbanipal","Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif}:root[data-font-assurbanipal="ready"] .cuneiform-line[data-script="assurbanipal"]{font-size:1.75em}
+/* these fonts draw signs smaller than Noto: larger size, same in search results (compact) */
+:root[data-font-assurbanipal="ready"] .cuneiform-line.cuneiform-compact[data-script="assurbanipal"]{font-size:1.45em}
+
+/* Manuscript marks: DSS letters (DSS TF signs) and Targum segments. Reconstructed letters are lighter instead of bracketed. */
+.dss-recon{color:color-mix(in srgb,currentColor 45%,transparent)}
+.external-parallel-translation .dss-lacuna,.parallel-user-translation .dss-lacuna,.external-parallel-translation .dss-recon,.parallel-user-translation .dss-recon{color:color-mix(in srgb,currentColor 60%,transparent)}
+.dss-lacuna{color:color-mix(in srgb,currentColor 40%,transparent);padding:0 .1em}
+.dss-removed{text-decoration:line-through;text-decoration-thickness:1px}
+.targum-deleted{color:color-mix(in srgb,currentColor 55%,transparent);text-decoration:line-through;text-decoration-thickness:1px}
+.has-manuscript-marker{position:relative}
+/* Same place and size as .aleppo-hebrew .aleppo-marker: inside the word, top-left, .4em of the text. */
+.manuscript-marker-wrap{position:absolute;top:-.1em;left:-.15em;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.4em;font-weight:600;line-height:1;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+.catss-token>.manuscript-marker-wrap,.corpus-lxx .source-token>.manuscript-marker-wrap{top:-.75em}
+.catss-token .note-marker-caret,.corpus-lxx .source-token .note-marker-caret{position:relative;top:.4em}
+.manuscript-marker{cursor:pointer;padding:0 1px}
+.dss-meaning p{margin:0 0 .4em}
+.dss-meaning p:last-child{margin-bottom:0}
+.dss-meaning ol,.dss-meaning ul{margin:.2em 0;padding-inline-start:1.4em}
+.aleppo-hebrew .aleppo-marker{pointer-events:auto}
+.aleppo-marker .manuscript-marker{padding:0}
+.aleppo-marker .sign-popover{left:0;direction:ltr;font-weight:400}
+.manuscript-marker .sign-popover{transform-origin:top left;animation:annotation-popup-in 110ms ease-out both}
+.manuscript-marker .sign-popover.closing{pointer-events:none;animation:annotation-popup-out 80ms ease-in both}
+.aleppo-marker .apparatus-popover{box-sizing:border-box;width:360px;max-width:min(420px,calc(100vw - 40px));padding:16px 18px}
+.aleppo-marker .apparatus-popover dl>span{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:baseline}
+.aleppo-marker .apparatus-popover dt{font-weight:400;color:var(--muted);margin-bottom:0}
+.aleppo-marker .apparatus-popover .apparatus-difference-row .sign-note-text{font-family:Georgia,"Times New Roman",serif;font-size:1em}
+.aleppo-marker .apparatus-popover dd{line-height:1.65;text-align:start}
+.siglum-explanation{display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font:13px/1.5 system-ui,sans-serif;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.manuscript-marker .sign-popover{animation:none!important;scale:none!important}}
+.manuscript-marker .sign-popover{left:0;direction:ltr;font-weight:400}
+.manuscript-marker .sign-popover .sign-note-text{font-family:Georgia,"Times New Roman",serif;font-size:1.15em}
+/* Apparatus prose shares DSS/CATSS typography; original Hebrew keeps its own face. */
+.aleppo-marker .apparatus-popover dd>[lang="he"]{font-family:"SBL Hebrew","Ezra SIL","Noto Serif Hebrew",serif}
+.catss-token .sign-popover .sign-note-text,.corpus-lxx .source-token .sign-popover .sign-note-text{font-family:Georgia,"Times New Roman",serif;font-style:normal;letter-spacing:normal;font-feature-settings:normal}
+.egyptian-critical-faded{color:color-mix(in srgb,currentColor 45%,transparent)}
+.egyptian-marker .sign-popover{box-sizing:border-box;width:320px;max-width:calc(100vw - 40px);padding:14px 16px}
+.egyptian-marker .sign-popover .sign-note-list>span{display:block}
+.egyptian-marker .sign-popover .sign-note-label{font-weight:600;margin-bottom:4px;color:var(--text)}
+.egyptian-marker .sign-popover .sign-note-text{font-family:inherit;font-size:1em;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Language preference is a separate row below the language selector. */
+.settings-korean-toggle { display:flex; align-items:center; justify-content:space-between; flex-direction:row-reverse; gap:1rem; margin-top:.75rem; padding:.75rem .85rem; border:1px solid var(--border); border-radius:8px; background:var(--panel); cursor:pointer; font-size:.9rem; }
+.settings-korean-toggle input { appearance:none; flex:0 0 36px; width:36px; height:22px; padding:0; margin:0; border:1px solid var(--border); border-radius:12px; background:var(--muted); position:relative; cursor:pointer; }
+.settings-korean-toggle input::after { content:''; position:absolute; width:16px; height:16px; top:2px; left:2px; border-radius:50%; background:#fff; box-shadow:0 1px 2px #0002; }
+.settings-korean-toggle input:checked { background:var(--accent); border-color:var(--accent); }
+.settings-korean-toggle input:checked::after { left:16px; }
+.settings-korean-toggle input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+/* English translation typography: family only; preserve existing metrics and spacing. */
+.document-reader .parallel-english,
+.document-reader .parallel-translation[lang="en"],
+.document-reader.corpus-egyptian .reader-line-content>.reader-translation:is([lang="de"],[lang="en"]),
+.document-reader.corpus-classical_greek .reader-line-content>.reader-translation[lang="en"],
+.document-reader.corpus-classical_greek .reader-translation-language[lang="en"] .reader-translation { font-family:var(--translation-english-font-family); }
+.aleppo-difference-filters { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.75rem; }
+.aleppo-difference-filters button[aria-pressed="true"] { background:var(--accent); color:white; }
+
+/* Preview layout: a single native-style draggable bar, centered workspace modes. */
+.app-shell { grid-template-rows:54px minmax(0,1fr); grid-template-areas:"header header" "sidebar main"; }
+.app-shell > .topbar { grid-area:header; display:grid; grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr); padding:0 18px; height:54px; -webkit-app-region:drag; user-select:none; }
+.app-shell > .sidebar { grid-area:sidebar; min-height:0; }
+.app-shell > .main-panel { grid-area:main; min-height:0; }
+.topbar > .segmented { grid-column:2; justify-self:center; }
+.topbar > .topbar-actions { grid-column:3; justify-self:end; }
+.topbar button,.topbar .segmented,.topbar-actions { -webkit-app-region:no-drag; }
+.workspace-tab-host[hidden]{display:block;position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.workspace-tabs{grid-column:1;grid-row:1;align-self:stretch;display:flex;gap:6px;align-items:center;min-width:0;max-width:100%;padding-left:68px;overflow-x:clip;overflow-y:visible;-webkit-app-region:drag}
+:root[data-native-full-screen] .workspace-tabs{padding-left:0}
+/* Empty space beside the tabs drags the window like the rest of the title bar; the tabs and buttons stay clickable. */
+.workspace-tabs .workspace-tab-button,.workspace-tabs button{-webkit-app-region:no-drag}
+.workspace-tab-list{--workspace-tab-surface:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);display:flex;flex:0 1 auto;gap:var(--tab-gap,0px);min-width:0;max-width:100%;overflow:visible;padding:3px;background:transparent;filter:drop-shadow(0 2px 4px #0004);transition:gap .28s cubic-bezier(.22,1,.36,1),filter .16s ease}
+.workspace-tab-list[hidden]{display:none}
+.workspace-tab-list::-webkit-scrollbar{display:none}
+.workspace-tab-button{display:flex;align-items:center;position:relative;box-sizing:border-box;min-width:0;width:var(--tab-width);height:38px;flex:0 0 auto;border:1px solid transparent;border-radius:6px;background:var(--workspace-tab-surface);z-index:1;transition:width .28s cubic-bezier(.22,1,.36,1),margin-left .28s cubic-bezier(.22,1,.36,1),box-shadow .16s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
+.workspace-tab-button+.workspace-tab-button{margin-left:calc(-1 * var(--tab-overlap,0px))}
+.workspace-tabs button{min-width:0;background:transparent;border:0;color:inherit;box-shadow:none;padding:7px 10px;font-size:13px;white-space:nowrap}
+.workspace-tab-button>[role=tab]{display:flex;align-items:center;gap:4px;flex:1;overflow:hidden;opacity:.75}
+.workspace-tab-button>[role=tab]>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.workspace-tab-button:has([aria-selected=true]){background:var(--panel);color:var(--accent);box-shadow:none;transform:none}
+.workspace-tab-button>[aria-selected=true]{opacity:1;font-weight:650}
+.workspace-tab-button:hover:not(:has([aria-selected=true])){background:var(--workspace-tab-surface)}
+.workspace-tab-button>[role=tab]>span{transition:transform .12s ease}
+.workspace-tab-button>[role=tab]:active>span{transform:translateY(1px)}
+.workspace-tabs .workspace-tab-close{flex:none;padding:5px 3px;opacity:.75}
+.workspace-tabs .workspace-tab-add{flex:none;font-size:19px;padding:1px 5px}
+.workspace-tab-button>[role="tab"]{transition:padding .28s cubic-bezier(.22,1,.36,1)}
+.workspace-tabs[data-tab-motion="settling"] :is(.workspace-tab-list,.workspace-tab-button),.workspace-tabs[data-tab-motion="settling"] .workspace-tab-button>[role="tab"]{transition:none}
+.workspace-tab-button:has([aria-selected=true]){z-index:6}
+.workspace-tabs[data-tab-layout="stack"] .workspace-tab-button{box-shadow:-2px 0 5px #0003}
+.workspace-tabs[data-tab-layout="stack"] .workspace-tab-button:has([aria-selected=true]){box-shadow:0 1px 4px #0002}
+@media(prefers-reduced-motion:reduce){.workspace-tab-list,.workspace-tab-button,.workspace-tab-button>[role="tab"],.workspace-tab-button>[role="tab"]>span,.app-shell>.topbar .segmented button,.app-shell>.topbar .segmented button>*{transition:none}.window-close-notice{animation:none}}
+.app-shell>.topbar .topbar-tool-button,.app-shell>.topbar>.topbar-actions>.topbar-tool-button{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:7px;color:inherit;background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);box-shadow:0 2px 4px #0004;transition:box-shadow .16s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
+.app-shell>.topbar .topbar-tool-button:hover:not(:disabled),.app-shell>.topbar>.topbar-actions>.topbar-tool-button:hover:not(:disabled){background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);box-shadow:0 4px 7px #0004;transform:translateY(-1px)}
+.app-shell>.topbar .topbar-tool-button[aria-pressed="true"],.app-shell>.topbar>.topbar-actions>.topbar-tool-button[aria-pressed="true"]{background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);box-shadow:inset 0 2px 4px #0004;transform:translateY(1px)}
+.app-shell>.topbar .topbar-tool-button[aria-pressed="true"]:hover,.app-shell>.topbar>.topbar-actions>.topbar-tool-button[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);box-shadow:inset 0 2px 4px #0004;transform:translateY(1px)}
+.app-shell>.topbar .topbar-tool-button:active:not([aria-pressed="true"]),.app-shell>.topbar>.topbar-actions>.topbar-tool-button:active:not([aria-pressed="true"]){background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%);box-shadow:inset 0 2px 4px #0004;transform:translateY(1px) scale(.97)}
+.app-shell>.topbar .topbar-settings .topbar-icon{transition:transform .22s ease}
+.app-shell>.topbar .topbar-settings:hover .topbar-icon{transform:rotate(18deg)}
+.topbar-tool-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.window-close-notice{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:100;max-width:calc(100vw - 40px);padding:12px 18px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:9px;box-shadow:0 4px 16px #0002;pointer-events:none;animation:close-notice 2s ease both}
+@keyframes close-notice{0%{opacity:0;translate:0 -6px}8%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 3px}}
+.aleppo-marker .apparatus-popover dl{font-size:1.1em}
+.aleppo-marker .apparatus-popover .apparatus-translation{font-size:.99rem}
+.workspace-tab-button{transform-origin:left center}
+.workspace-tab-button.tab-entering{animation:workspace-tab-enter .18s ease-out both}
+.workspace-tab-button.tab-closing{animation:workspace-tab-exit .16s ease-in forwards;pointer-events:none}
+@keyframes workspace-tab-enter{from{opacity:0}to{opacity:1}}
+@keyframes workspace-tab-exit{to{opacity:0;transform:translateY(-3px) scale(.92);min-width:0;max-width:0;margin-right:-5px;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.workspace-tab-button,.workspace-tab-button.tab-closing{animation-duration:.001ms}}
+.source-token.textual-difference,.dss-hebrew .witness-token.witness-differs{text-decoration-line:underline;text-decoration-color:var(--aleppo-difference,#c62828);text-decoration-thickness:2px;text-underline-offset:.28em;text-decoration-skip-ink:none}
+.corpus-bhs .reader-word-detail .correspondence-detail{border-top:1px solid var(--border);margin-top:1rem;padding-top:.8rem}
+.apparatus-translation{display:block;white-space:pre-wrap;font:400 .9rem/1.55 Georgia,"Times New Roman",serif;color:var(--text);text-align:start}
+/* Korean apparatus translations use the UI font: Georgia has no Hangul and its fallback spaces the syllables apart. */
+.apparatus-translation:lang(ko){font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.aleppo-apparatus-detail .apparatus-translation{padding:.5rem .6rem}
+.aleppo-apparatus-detail :is(.aleppo-apparatus-original,.apparatus-translation bdi[lang="he"]){font-family:"Eduba Half Rings",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Noto Sans Hebrew","Noto Sans Greek",sans-serif}
+.settings-choice-grid { display:grid; grid-template-columns:minmax(7rem,max-content) minmax(0,17rem); column-gap:12px; row-gap:8px; align-items:center; }
+.settings-choice-grid select { width:100%; min-width:0; }
+
+/* Verse identity/active state stays unchanged; the visual presentation is selectable. */
+.document-reader[data-verse-style] .reader-line-label { font-family:Georgia,"Times New Roman",serif; font-size:1.25rem; }
+.document-reader.corpus-nt .passage-bookmark { left:auto; right:2.6rem; }
+.settings-slider{display:flex;align-items:center;gap:.65rem;min-width:0;color:var(--muted);font-size:13px}
+.settings-slider>span{min-width:2.5rem;text-align:center}
+.settings-slider>span.selected{color:var(--text);font-weight:650}
+.settings-slider .settings-switch{display:flex;align-items:center;flex:none;padding:0;border:0;border-radius:20px;background:transparent}
+.settings-switch-track{display:block;position:relative;width:46px;height:26px;border-radius:20px;background:color-mix(in srgb,var(--muted) 35%,var(--panel));box-shadow:inset 0 1px 3px #0003;transition:background 180ms ease}
+.settings-switch[aria-checked="true"] .settings-switch-track{background:var(--accent)}
+.settings-switch-thumb{display:block;position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform 180ms ease}
+.settings-switch[aria-checked="true"] .settings-switch-thumb{transform:translateX(20px)}
+.settings-switch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.settings-korean-toggle .settings-slider{flex:none}
+@media(prefers-reduced-motion:reduce){.settings-switch-track,.settings-switch-thumb{transition:none}}
+.annotation-document { margin:.5rem 0 .75rem .75rem; }
+.annotation-document>summary { cursor:pointer; padding:.4rem 0; color:var(--text); font-weight:600; }
+.annotation-document>summary small { margin-left:.5rem; color:var(--muted); font-weight:400; }
+
+.document-reader[data-verse-style="separators"] .reader-unit { border-radius:0; border-bottom:1px solid var(--border); }
+/* Click highlighting off: a plain click marks nothing, but a Shift+click range stays highlighted. */
+.document-reader[data-click-highlight="off"] .reader-unit.target-unit:not(.range-unit) { background:transparent; box-shadow:none; }
+.reader-unit { position:relative; }
+/* The clip's page-edge line (SVG y=20 of 64) sits on the verse's top edge: top = -20/64 of its height. It sits in the empty part of
+   the verse-number column, so it covers no text. Absolute → no reflow. */
+.passage-bookmark { position:absolute; left:2.6rem; top:-16px; z-index:2; display:block; width:23px; height:52.6px; color:var(--accent); background:transparent; border:0; padding:0; transform:rotate(-5deg); transform-origin:50% 16px; pointer-events:auto; }
+/* A bookmarked verse reads as a sheet the clip holds: paper colour and a soft shadow only (no margin/padding/border → no reflow). */
+:root:not([data-bookmark-paper="off"]) .document-reader .reader-unit.bookmarked-unit, :root:not([data-bookmark-paper="off"]) .document-reader[data-verse-style] .reader-unit.bookmarked-unit.target-unit { background:color-mix(in srgb,var(--panel) 82%,#fff); box-shadow:0 1px 2px rgba(40,30,20,.10),0 3px 10px rgba(40,30,20,.08); }
+:root:not([data-bookmark-paper="off"]) .document-reader[data-click-highlight="on"] .reader-unit.bookmarked-unit.target-unit { background:color-mix(in srgb,var(--accent) 8%,color-mix(in srgb,var(--panel) 82%,#fff)); }
+/* Document bookmark: just the clip to the right of the title. A zero-width inline anchor holds it, so the title never reflows. */
+.document-bookmark { position:relative; display:inline-block; width:0; height:0; vertical-align:baseline; }
+/* the very same clip as a verse bookmark (same size and tilt); its page-edge line (16px down) meets the title's cap height */
+.document-bookmark .bookmark-icon { position:absolute; left:.5em; top:calc(-.95em - 16px); width:23px; height:52.6px; transform:rotate(-5deg); transform-origin:50% 16px; }
+.passage-bookmark:hover { background:transparent; color:var(--text); }
+.bookmark-icon { display:block; width:100%; height:100%; overflow:visible; }
+.passage-bookmark:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.annotation-collection-bookmark { flex:none; color:var(--accent); }
+.annotation-collection-bookmark .bookmark-icon { width:10px; height:23px; }
+
+/* Floating document title in the sticky toolbar. The anchor has no width (no control moves); the label is an overlay that fades and
+   slides in (opacity + transform only, so the animation runs on the compositor without stutter). Width is capped by JS. */
+.reader-floating-title{position:relative;display:inline-block;width:0;height:1.2em;flex:none;align-self:center;pointer-events:none}
+.reader-floating-title>span{position:absolute;left:.55rem;top:50%;max-width:var(--floating-title-max,16rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:inherit;font-weight:600;line-height:1.2;color:var(--text);opacity:0;transform:translate(-.4rem,-50%);transition:opacity .22s ease,transform .3s cubic-bezier(.2,.75,.25,1);will-change:opacity,transform}
+.reader-floating-title.shown>span{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+/* The document clip stays below the sticky toolbar (z 4) and sticky controls (z 3) when the title scrolls under them. */
+.document-bookmark .bookmark-icon{z-index:2}
+/* Numerals stay in the original gutter; only text spacing is compacted. */
+.reader-script-line .reader-line-content>.source-context{margin-block:0 .15rem}
+.document-reader.corpus-ugaritic .reader-line{grid-template-columns:max-content minmax(0,1fr);column-gap:1rem;align-items:baseline}
+.document-reader.corpus-ugaritic .reader-line-label{min-width:5ch;white-space:nowrap;line-height:var(--ugaritic-line-height,1.55)}
+.document-reader.corpus-ugaritic .reader-line-content>.source-context{margin-top:0;line-height:var(--ugaritic-line-height,1.55)}
+.document-reader.corpus-classical_greek .reader-line{grid-template-columns:minmax(5ch,max-content) minmax(0,1fr);column-gap:1rem;align-items:baseline}
+.document-reader.corpus-classical_greek .reader-line-label{max-width:12ch;overflow-wrap:anywhere;line-height:1.55}
+.document-reader.corpus-classical_greek .reader-line-content>.source-context{margin-top:0;line-height:1.55}
+.reader-script-line .reader-line-content>:is(.cuneiform-line,.script-line-text,.ugaritic-script){margin-block:.15rem .2rem}
+.document-reader:is(.corpus-bhs,.corpus-aleppo,.corpus-lxx,.corpus-nt,.corpus-sp,.corpus-targum,.corpus-syriac) .reader-line{grid-template-columns:6ch minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){.reader-floating-title>span{transition:opacity .15s linear}}
+
+.library-suggestions.all-corpora button{display:grid;grid-template-columns:8.5em minmax(0,1fr);justify-content:stretch;align-items:baseline}.library-suggestions.all-corpora .finder-corpus-label{margin-top:0}.finder-inline-subtitle{font-weight:400;color:var(--muted)}
+
+/* Red underline highlight: no fill, a red line under the text. */
+::highlight(acl-user-primary-red-underline),::highlight(acl-user-secondary-red-underline){background:transparent;text-decoration:underline 2px #d62f2f;text-underline-offset:.22em}
+.annotated-passage[data-highlight-style="red-underline"],.annotated-token[data-highlight-style="red-underline"]{--annotation-color:#d62f2f}
+.reader-unit.annotated-passage[data-highlight-style="red-underline"]{background:transparent}
+.source-token.annotated-token[data-highlight-style="red-underline"],.catss-token.annotated-token[data-highlight-style="red-underline"],.witness-token.annotated-token[data-highlight-style="red-underline"],.reader-token-strip .annotated-token[data-highlight-style="red-underline"]{background:transparent;box-shadow:inset 0 -2px #d62f2f;border-radius:0}
+.annotation-style-red-underline{background:linear-gradient(transparent 62%,#d62f2f 62%,#d62f2f 76%,transparent 76%),var(--panel)!important}
+.annotation-collection-dot[data-highlight-style="red-underline"]{--annotation-color:#d62f2f}
+/* No divider under the last verse (the first verse has none above), so the document ends without a doubled line. */
+.document-reader[data-verse-style="separators"] .reader-text>section.reader-unit:last-of-type{border-bottom:0}
+
+
+/* Chapter navigation stays at the exact centre; the leading side shrinks and the floating title is clipped instead. */
+.document-reader>.reader-toolbar:not(:has(>.bdb-entry-navigation)){display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);overflow:visible}
+.document-reader>.reader-toolbar:not(:has(>.bdb-entry-navigation))>.reader-toolbar-leading{width:auto;min-width:0}
+.document-reader>.reader-toolbar:not(:has(>.bdb-entry-navigation))>.reader-navigation{margin-inline:0;justify-self:center}
+.document-reader>.reader-toolbar:not(:has(>.bdb-entry-navigation))>.reader-toolbar-actions{margin-inline:0;justify-self:end}
+.document-reader>.reader-toolbar .reader-floating-title{flex:1 1 0;width:auto;min-width:0;height:1.8em;overflow:hidden}
+.document-reader>.reader-toolbar .reader-floating-title>span{max-width:min(var(--floating-title-max,16rem),calc(100% - .55rem))}
+.reader-quick-nav,.document-reader>.reader-toolbar .reader-toolbar-leading>.reader-quick-nav{width:120px;flex:0 0 120px}
+
+/* Reader top: the Library navigation bar scrolls away with the page; a chapter move returns to the very top
+   (the bar shown again), the same place a document opens at, so the toolbar always lands at one height. */
+.library-browser.has-reader>.library-navigation-bar{box-sizing:border-box;height:47px;margin:0;padding:10px 0}
+.library-browser.has-reader .library-navigation-surface>.document-reader{padding-top:0}
+
+/* Reading-width slider (left of the font-size control). */
+.library-reading-width-slider{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;height:calc(2rem + 2px);padding:0 11px 0 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel);flex:0 1 auto;min-width:0}
+.library-reading-width-icon{color:var(--muted);font-size:.85rem;line-height:1}
+.library-reading-width-track{position:relative;width:90px;min-width:60px;flex:0 1 90px;height:4px;border-radius:2px;background:var(--border);cursor:pointer;touch-action:none}
+.library-reading-width-fill{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--accent);pointer-events:none}
+.library-reading-width-track button[role="slider"]{position:absolute;top:50%;width:13px;height:13px;min-width:0;padding:0;border:2px solid var(--accent);border-radius:50%;background:var(--panel);transform:translate(-50%,-50%);cursor:ew-resize}
+.library-reading-width-track button[role="slider"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.library-reading-width-divider{height:9px;border-top:1px solid var(--border);margin-top:-1px}
+
+/* Toolbar fit stages (set by the Reader): the chapter navigation stays centred until 'scroll'. */
+.reader-previous-document .doc-history-icon{display:none}
+.reader-toolbar[data-toolbar-fit="compact"] .reader-previous-document,.reader-toolbar[data-toolbar-fit="icons"] .reader-previous-document,.reader-toolbar[data-toolbar-fit="scroll"] .reader-previous-document{padding-inline:7px;font-size:.82em}
+.reader-toolbar[data-toolbar-fit="compact"] .reader-toolbar-leading>.reader-quick-nav,.reader-toolbar[data-toolbar-fit="icons"] .reader-toolbar-leading>.reader-quick-nav,.reader-toolbar[data-toolbar-fit="scroll"] .reader-toolbar-leading>.reader-quick-nav{width:5.5rem;flex:0 0 5.5rem}
+.reader-toolbar[data-toolbar-fit="icons"] .reader-previous-document .doc-history-label,.reader-toolbar[data-toolbar-fit="scroll"] .reader-previous-document .doc-history-label{display:none}
+.reader-toolbar[data-toolbar-fit="icons"] .reader-previous-document .doc-history-icon,.reader-toolbar[data-toolbar-fit="scroll"] .reader-previous-document .doc-history-icon{display:inline}
+.reader-toolbar[data-toolbar-fit="icons"] .library-reading-width-track,.reader-toolbar[data-toolbar-fit="scroll"] .library-reading-width-track{width:60px;flex-basis:60px}
+.document-reader>.reader-toolbar[data-toolbar-fit="scroll"]:not(:has(>.bdb-entry-navigation)){grid-template-columns:max-content max-content max-content;justify-content:space-between;column-gap:.75rem;overflow-x:auto;overflow-y:hidden}
+.document-reader>.reader-toolbar[data-toolbar-fit="scroll"] .reader-floating-title{display:none}
+.document-reader>.reader-toolbar .reader-toolbar-leading>*:not(.reader-floating-title){flex-shrink:0}
+
+/* BDB (not LSJ) opens at 75% of the original base size; A−/A+ still scale from here. */
+.document-reader.lexicon-bdb .bdb-reader-text{font-size:calc(var(--library-source-font-size,1.7952rem) * .75)}
+
+/* Dragging the Split divider must not select or drag pane content. */
+.split-workspaces.is-dragging,.split-workspaces.is-dragging *{user-select:none!important;cursor:col-resize!important}
+.library-reading-width-slider{padding:0 11px;background:color-mix(in srgb,var(--panel) 55%,transparent);border-color:color-mix(in srgb,var(--border) 70%,transparent);backdrop-filter:blur(4px)}
+
+/* Back / Forward share one width (English labels differ in length). */
+.reader-toolbar-leading>.reader-previous-document{min-width:5.4em;justify-content:center;text-align:center}
+.reader-toolbar[data-toolbar-fit="compact"] .reader-toolbar-leading>.reader-previous-document{min-width:5em}
+.reader-toolbar[data-toolbar-fit="icons"] .reader-toolbar-leading>.reader-previous-document,.reader-toolbar[data-toolbar-fit="scroll"] .reader-toolbar-leading>.reader-previous-document{min-width:2.2em}
+
+
+/* Margin memos: the text was in the muted grey and hard to read; use the body text colour, slightly softened. */
+:root:not([data-memo-style="postit"]) .memo-margin.has-note{color:color-mix(in srgb,var(--text,currentColor) 85%,transparent)}
+
+/* Ugaritic (CUC) letter marks, in the DSS style: restored/missing letters lighter, uncertain letters italic (KTU), excised/redundant struck. */
+.ug-uncertain{font-style:italic}
+.ug-redundant{text-decoration:line-through;text-decoration-style:double;text-decoration-thickness:1px}
+.ug-remark{text-decoration:underline dotted;text-underline-offset:.18em}
+.dss-lacuna.ug-uncertain,.dss-recon.ug-uncertain{font-style:italic}
+.ugaritic-script .dss-recon,.ugaritic-script .dss-lacuna{opacity:1}
+.ugaritic-side{margin:.9rem 0 .15rem;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+
+/* Ugaritic word detail: morpheme division */
+.ugaritic-morphemes ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.ugaritic-morphemes li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:2px 0;border-bottom:1px solid var(--border)}
+.ugaritic-morphemes li:last-child{border-bottom:0}
+.ugaritic-morpheme-surface{font-weight:600}
+.ugaritic-morpheme-analysis{color:var(--muted);font-size:.9em}
+.ugaritic-morpheme-type{font-size:.82em;color:var(--accent)}
+.ugaritic-morpheme-grammar{font-size:.82em;color:var(--muted)}
+.ugaritic-dulat{margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--border)}.ugaritic-dulat h4{margin:.1rem 0 .45rem}.ugaritic-dulat dl{margin:0}.ugaritic-dulat dl>div{grid-template-columns:5rem minmax(0,1fr)}.ugaritic-dulat dt{white-space:nowrap}.ugaritic-dulat dd{overflow-wrap:anywhere}
+.ugaritic-morphemes small{display:block;margin-top:4px;color:var(--muted);font-size:.8em}
+
+/* Marker popovers size to their content (they sit in a narrow word box, which squeezed the letters one per line). */
+.sign-popover{width:max-content}
+.sign-popover .sign-note-text{overflow-wrap:break-word;word-break:normal;min-width:2.5em}
+.ug-missing{color:var(--accent);text-decoration:underline dashed;text-decoration-thickness:1px;text-underline-offset:.2em}
+
+/* Legibility: manuscript marker symbols use a dedicated colour (a theme may set --manuscript-mark when its accent is too close to the text);
+   the Ugaritic cuneiform line uses the text colour like the other cuneiform lines instead of the muted secondary colour. */
+.manuscript-marker-wrap,.aleppo-hebrew .aleppo-marker{color:var(--manuscript-mark,var(--accent))}
+.ug-missing{color:var(--manuscript-mark,var(--accent))}
+.reader-secondary.ugaritic-script{color:var(--text);font-size:.9em}
+.document-reader.library-font-scaled .reader-secondary.ugaritic-script{font-size:calc(var(--library-token-font-size) * .9)}
+.ugaritic-side{color:color-mix(in srgb,var(--text) 62%,transparent)}
+.word-pointer{border:0;background:transparent;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em}
+.catss-reference-link{display:inline;padding:0;border:0;background:none;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em}
+.word-pointer-ref{color:var(--muted);font-size:.8em}
+.catss-token.catss-plus{text-decoration-line:underline;text-decoration-color:var(--aleppo-difference,#c62828);text-decoration-thickness:2px;text-underline-offset:.28em;text-decoration-skip-ink:none}
+.canonical-text-unavailable{font-family:Georgia,"Times New Roman",serif;font-size:.55em;color:var(--muted)}
+/* The chapter label ("8장", "119장") has a fixed width, so Previous/Next stay put while paging through chapters of different digit counts. */
+.document-reader>.reader-toolbar .reader-navigation span{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums}
+/* A document clip hangs below the title; without a subtitle line the sticky toggle bar came right after and covered its lower end. */
+.reader-heading-primary:not(:has(>p)):has(.document-bookmark){padding-bottom:1.6rem}
+.library-exiting-to-root{animation:library-return-to-root 180ms cubic-bezier(.4,0,1,1) both;pointer-events:none;will-change:opacity,transform;transform-origin:var(--library-exit-origin,center center)}
+/* Recede gently as a whole, without vertical motion or text reflow. */
+@keyframes library-return-to-root{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.95)}}
+@media(prefers-reduced-motion:reduce){.library-exiting-to-root{animation:none}}
+/* Shift+click verse range and [구절 선택 복사] */
+.document-reader .reader-unit.range-unit{border-radius:0}
+.document-reader .reader-unit.range-unit+.reader-unit.range-unit{margin-top:0}
+.annotation-menu .copy-picker-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.annotation-menu .copy-picker-caret{width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.55;transform:rotate(-45deg);transition:transform .15s}
+.annotation-menu .copy-picker-caret.open{transform:rotate(45deg) translate(-1px,-1px)}
+.annotation-menu{max-height:calc(100vh - 16px);overflow-y:auto}
+.annotation-menu .copy-edition-picker{display:flex;flex-direction:column;gap:8px;min-width:0;margin:2px 0 4px;padding:6px;border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border))}
+.annotation-menu .copy-verse-number-option{display:flex;align-items:center;gap:9px;padding:2px;margin-bottom:-4px;cursor:pointer;font-size:12.5px;color:var(--text)}
+.annotation-menu .copy-verse-number-option input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.annotation-menu .copy-verse-number-switch{position:relative;flex:none;width:30px;height:17px;border-radius:999px;background:color-mix(in srgb,var(--muted) 45%,var(--panel));transition:background-color .16s ease}
+.annotation-menu .copy-verse-number-switch::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .16s ease}
+.annotation-menu .copy-verse-number-option input:checked+.copy-verse-number-switch{background:var(--accent)}
+.annotation-menu .copy-verse-number-option input:checked+.copy-verse-number-switch::after{transform:translateX(13px)}
+.annotation-menu .copy-verse-number-option input:focus-visible+.copy-verse-number-switch{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.annotation-menu .copy-verse-number-label{display:flex;align-items:baseline;gap:6px}
+.annotation-menu .copy-edition-chips{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+.annotation-menu .copy-edition-chip{box-sizing:border-box;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;line-height:1.4;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
+.annotation-menu .copy-edition-chip::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
+.annotation-menu .copy-edition-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--text)}
+.annotation-menu .copy-edition-chip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent);opacity:1}
+.annotation-menu .copy-edition-go{align-self:stretch;justify-content:center;padding:5px 10px;border-radius:6px;background:var(--accent);color:var(--panel);font-weight:600;font-size:12px;text-align:center}
+.annotation-menu .copy-edition-go:disabled{opacity:.45}
+
+/* One apparatus typography for original, translated prose and embedded sigla. */
+.aleppo-apparatus-detail :is(.aleppo-apparatus-original,.apparatus-translation),
+.anchored-apparatus-popover .sign-note-text,
+.anchored-apparatus-popover .sign-note-text .apparatus-translation{
+  font:400 .95rem/1.6 "Eduba Half Rings",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans","Noto Sans Hebrew","Noto Sans Greek",sans-serif;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.aleppo-apparatus-detail :is(.aleppo-apparatus-original,.apparatus-translation) bdi,
+.anchored-apparatus-popover .sign-note-text :is(span,bdi,button){font-family:inherit;font-size:inherit;line-height:inherit}
+.anchored-apparatus-popover{box-sizing:border-box;min-width:0;max-width:none;padding:16px 18px;overflow:auto;overscroll-behavior:contain;z-index:120;direction:ltr;font-weight:400;transform-origin:top left;animation:annotation-popup-in 110ms ease-out both}
+.anchored-apparatus-popover.closing{pointer-events:none;animation:annotation-popup-out 80ms ease-in both}
+.anchored-apparatus-popover .sign-note-list>span{grid-template-columns:max-content minmax(0,1fr)}
+.anchored-apparatus-popover .sign-note-list>span.unlabelled{grid-template-columns:minmax(0,1fr)}
+@media(prefers-reduced-motion:reduce){.anchored-apparatus-popover{animation:none!important}}
+
+.aleppo-apparatus-detail .apparatus-translation bdi[lang="he"]{font-family:inherit;font-size:inherit;line-height:inherit}
+
+/* Range-note marks float above the selected glyph without adding text or changing wrapping. */
+.range-note-markers{pointer-events:none}
+.range-note-markers .range-note-marker{pointer-events:auto;position:absolute;transform:translate(-50%,-85%);font-size:16px;min-width:14px;min-height:14px;z-index:3}
+
+/* Settings use the same raised/pressed choices as the verse-search scope. */
+.settings-segmented{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:3px 0}
+.settings-memo{grid-template-columns:max-content minmax(0,1fr)}
+.settings-font-size{display:flex;align-items:center;gap:8px;max-width:16rem}
+.settings-font-size select{flex:1;min-width:0}
+.settings-font-size button{width:34px;height:34px;padding:0;font-size:18px;flex:none}
+.settings-font-size button:disabled{opacity:.4;cursor:default}
+.settings .settings-segmented button{max-width:none}
+
+.settings-memo-placement{flex-wrap:nowrap;gap:4px;min-width:0}
+.settings .settings-memo-placement button{flex:0 0 auto;padding-inline:4px}
+
+.document-reader:is(.corpus-oracc,.corpus-cdli) :is(.reader-translation,.external-parallel-translation){font-size:calc(var(--library-source-font-size,1.02rem) * .8);line-height:1.65;color:var(--text);white-space:pre-wrap}
+
+/* Preserve the ATF source string for selections while typesetting its notation. */
+.cuneiform-transliteration :is(sup,sub){font-size:.65em;line-height:0;position:relative;vertical-align:baseline}
+.cuneiform-transliteration sup{top:-.55em}
+.cuneiform-transliteration sub{top:.25em}
+.cuneiform-transliteration .atf-hidden-brace{font-size:0;line-height:0}
+
+.cuneiform-transliteration sub.atf-native-subscript{font-size:1em;top:0}
+
+.document-translation-credits{margin:1.5rem 0 .5rem;padding-top:.75rem;border-top:1px solid var(--border)}
+
+/* Source-scoped document/block translations. Inline verse and parallel drafts
+   keep the Reader's original rows; no scroll/resize observer is needed. */
+.reader-translation-block{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.4rem;align-items:start;direction:ltr}
+.reader-original-column,.reader-translation-column{min-width:0}
+.reader-translation-column{border-inline-start:1px solid var(--border);padding-inline-start:1rem;text-align:start}
+.reader-translation-language+.reader-translation-language{margin-block-start:.8rem}
+.reader-translation-language-label{margin:0 0 .25rem;padding:.1rem 0;color:var(--muted);font-size:.78em;text-align:start}
+.reader-translation-column .reader-translation{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:.3rem 0 .7rem}
+.reader-translation-anchor{display:block;height:0}
+@container (max-width:460px){.reader-translation-block{grid-template-columns:minmax(0,1fr);gap:.4rem}.reader-translation-column{border-inline-start:0;border-block-start:1px solid var(--border);padding:.4rem 0 .6rem}}
+
+.reader-text.has-translation-columns{container-type:inline-size}
+.library-document-count{color:var(--muted);font-variant-numeric:tabular-nums;margin:.4rem 0 .7rem}
+
+.reader-translation-column>.reader-translation-anchor{margin:0;padding:0;border:0;height:0;min-height:0}
+.document-reader.corpus-egyptian .reader-line-content>:is(.reader-translation,.external-parallel-translation){line-height:normal;white-space:pre-wrap}
+.document-reader.corpus-egyptian :is(.reader-translation,.external-parallel-translation):has(+.external-parallel-translation){margin-block-end:0}
+.document-reader.corpus-egyptian :is(.reader-translation,.external-parallel-translation)+.external-parallel-translation{margin-block-start:0}
+.document-reader.corpus-egyptian :is(
+  :is(.reader-translation,.external-parallel-translation)[lang="de"]+.external-parallel-translation:not([lang="de"]),
+  :is(.reader-translation,.external-parallel-translation)[lang="en"]+.external-parallel-translation:not([lang="en"]),
+  :is(.reader-translation,.external-parallel-translation)[lang="ko"]+.external-parallel-translation:not([lang="ko"])
+){margin-block-start:13px}
+
+/* Extend only the translation layout into the existing right reading margin.
+   The available Reader width caps it, including Split View and full-width mode. */
+.document-reader.library-reading-width .reader-text.has-translation-columns{
+  --translation-start:max(0px,calc((100% - var(--library-reading-column-width,100%)) / 2));
+  --translation-offset:calc(var(--translation-start) + min(.5rem,var(--translation-start)));
+  margin-inline-start:var(--translation-offset);margin-inline-end:0;
+  width:min(calc(var(--library-reading-column-width,100%) + 3rem),calc(100% - var(--translation-offset)));
+}
+
+/* Compact windows keep the user's sidebar choice and confine dialogs to the viewport. */
+.modal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+.reader-word-detail{max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow-wrap:anywhere}
+.reader-word-detail header,.reader-word-detail footer{flex-wrap:wrap}
+.reader-word-detail dl>div{grid-template-columns:minmax(4.5rem,7rem) minmax(0,1fr)}
+@media(max-width:760px){
+  .app-shell>.topbar{grid-template-columns:76px minmax(0,1fr) auto;padding-inline:12px;gap:6px}
+  .app-shell>.topbar>.segmented{min-width:0;max-width:100%;overflow-x:auto}
+  .app-shell>.topbar>.segmented button{padding-inline:7px;gap:4px}
+  .topbar-actions{gap:4px}
+  .modal{padding:16px}
+}
+
+/* Keep lexical values in one left-aligned column; dir=auto still controls script order. */
+.reader-word-detail>dl>div>dd{text-align:left}
+.reader-word-detail[data-corpus-id="targum"] dd{text-align:left}
+
+.failed-memo-recovery textarea{display:block;width:100%;min-height:5rem;box-sizing:border-box;font:inherit}
+.failed-memo-recovery button{margin:.4rem .5rem .4rem 0}
+.failed-memo-recovery{max-height:40vh;overflow:auto;flex-shrink:0}
+.copy-grouping{display:flex;gap:3px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.annotation-menu .copy-grouping button{flex:1;min-width:0;white-space:nowrap;text-align:center;padding:3px 4px;border:0;border-radius:5px;font-size:11px;background:transparent;color:var(--muted)}
+.annotation-menu .copy-grouping button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--text);box-shadow:0 0 0 1px var(--accent)}
+
+/* Compact spacing around LXX correspondence, preserving the BDB block. */
+.corpus-bhs .reader-word-detail .correspondence-detail:not(.bdb-word-detail-section){margin-top:.5rem;padding-top:.4rem}
+.corpus-bhs .reader-word-detail .correspondence-detail:not(.bdb-word-detail-section) h4{margin:.1rem 0 .3rem}
+.reader-word-detail>footer{border-top:1px solid var(--border);margin-top:.75rem;padding-top:.65rem}
+
+/* Grammar stays on one line without widening the detail panel. */
+.morphology-text{display:inline-block;max-width:100%;min-width:0;overflow-x:auto;white-space:nowrap;overflow-wrap:normal;word-break:normal;vertical-align:top}
+.morphology-text span{display:inline;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+
+.context-panel .source-context-hebrew{font-size:1.38rem}
+.context-panel .context-translation{font-size:1.02rem;margin-top:.65rem;font-family:var(--translation-font-family)}
+.context-panel .context-translation[lang="en"]{font-family:var(--translation-english-font-family)}
+
+
+.cuneiform-line[data-script="esagil"]{font-family:"Eduba Esagil","Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif}
+.cuneiform-line[data-script="santakku"]{font-family:"Eduba Santakku","Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif}
+.cuneiform-line[data-script="santakkuM"]{font-family:"Eduba SantakkuM","Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif}
+:is(.cuneiform-line,.cuneiform-text)[data-script="ullikummiA"]{font-family:"Eduba Ullikummi A","Eduba Noto Sans Cuneiform","Noto Sans Cuneiform","Segoe UI Historic",sans-serif}
+.reader-line-content :is(.cuneiform-line,.cuneiform-text)[data-script="ullikummiA"]{font-size:1.6em}
+.lxx-reverse-chart{display:flex;align-items:center;flex-wrap:wrap;gap:1.25rem;margin-top:.65rem}
+.lxx-reverse-pie{width:8rem;height:8rem;border-radius:50%;flex:none}
+.lxx-reverse-legend{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.22rem}
+.lxx-reverse-legend li,.lxx-reverse-other summary{display:grid;grid-template-columns:.7rem minmax(2.5rem,auto) auto;gap:.5rem;align-items:center}
+.lxx-reverse-legend li>span{width:.7rem;height:.7rem;border-radius:50%}
+.lxx-reverse-legend button,.lxx-reverse-occurrence button{padding:0 .25rem;text-align:start}
+.lxx-reverse-legend button[aria-pressed=true]{background:var(--hover)}
+.lxx-reverse-occurrence{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem .75rem}
+.lxx-reverse-legend .catss-reference-link{justify-self:start;text-decoration:underline}
+.lxx-occurrence-popup{width:max-content;min-width:min(480px,calc(100vw - 16px));max-width:calc(100vw - 16px);overflow:auto}
+.lxx-occurrence-popup .lxx-reverse-occurrence{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(max-content,2fr) auto;gap:.75rem;white-space:nowrap;padding:.45rem 0;border-bottom:1px solid var(--border)}
+.lxx-occurrence-popup footer{display:flex;justify-content:center;align-items:center;gap:.75rem;margin-top:.75rem}
+.lxx-occurrence-actions{display:flex;justify-content:flex-end;gap:.25rem}
+.lxx-occurrence-actions button{white-space:nowrap;font-size:.78rem}
+
+.lxx-reverse-other summary{cursor:pointer;list-style:none}
+.lxx-reverse-other summary::-webkit-details-marker{display:none}
+.lxx-reverse-other summary .catss-reference-link{justify-self:start;text-decoration:underline}
+.lxx-reverse-disclosure{width:.45rem;height:.45rem;justify-self:center;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.lxx-reverse-other[open] .lxx-reverse-disclosure{transform:rotate(45deg)}

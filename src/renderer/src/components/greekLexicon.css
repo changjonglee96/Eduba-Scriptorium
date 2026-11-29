@@ -1,0 +1,13 @@
+.lsj-article {font-size:calc(var(--library-source-font-size,1.7952rem) * .56);line-height:1.75;overflow-wrap:anywhere}
+.lsj-article > section + section {border-top:1px solid var(--border);margin-top:1.2em;padding-top:.5em}
+.lsj-level {margin-top:.6em}
+.lsj-level-3 {margin-inline-start:1em}
+.lsj-level-4 {margin-inline-start:2em}
+.lsj-source-reference {display:inline-block;vertical-align:baseline;max-width:100%;color:var(--muted);font-size:.9em}
+.lsj-source-reference > summary {display:inline;cursor:pointer;text-decoration:underline dotted}
+.lsj-source-reference[open] {display:block;padding:.3em .6em;border-inline-start:2px solid var(--border)}
+.lsj-citation-evidence {display:block}
+.lsj-word-detail small {color:var(--muted)}
+/* Same divider between the word information and the dictionary section as the BHS BDB section (.bdb-word-detail-section): LXX, Greek NT and the LXX detail embedded in BHS. */
+.lsj-word-detail {margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--border)}
+.lsj-word-detail h4 {margin:.1rem 0 .55rem}

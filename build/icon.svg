@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><g id="wd"><path d="M0 -18 Q-5 0 0 18 L120 2 L120 -2 Z"/></g><g id="wv"><path d="M-18 0 Q0 -5 18 0 L2 120 L-2 120 Z"/></g><g id="star"><g transform="translate(-120 0)"><path d="M0 -20 Q-6 0 0 20 L240 2.5 L240 -2.5 Z"/></g><g transform="rotate(90) translate(-120 0)"><path d="M0 -20 Q-6 0 0 20 L240 2.5 L240 -2.5 Z"/></g><g transform="rotate(45) translate(-120 0)"><path d="M0 -20 Q-6 0 0 20 L240 2.5 L240 -2.5 Z"/></g><g transform="rotate(-45) translate(-120 0)"><path d="M0 -20 Q-6 0 0 20 L240 2.5 L240 -2.5 Z"/></g></g>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26346b"/><stop offset="1" stop-color="#0e1530"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".55" stop-color="#f6b45e"/><stop offset="1" stop-color="#e07a3a"/></linearGradient>
+<radialGradient id="spill" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ffb764" stop-opacity=".55"/><stop offset="1" stop-color="#ffb764" stop-opacity="0"/></radialGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter></defs><g transform="translate(512 512) scale(0.8729) translate(-512 -512)">
+<rect x="40" y="40" width="944" height="944" rx="220" fill="url(#bg)"/>
+<ellipse cx="512" cy="860" rx="380" ry="120" fill="url(#spill)"/>
+<path d="M322 840 V470 A190 190 0 0 1 702 470 V840 Z" fill="#ffc874" filter="url(#glow)" opacity=".7"/>
+<path d="M322 840 V470 A190 190 0 0 1 702 470 V840 Z" fill="url(#light)"/>
+<path d="M290 840 V470 A222 222 0 0 1 734 470 V840" fill="none" stroke="#f7d896" stroke-opacity=".35" stroke-width="10"/>
+<g transform="translate(512 500) scale(.62)" fill="#2a2350"><use href="#star"/></g>
+<rect x="250" y="836" width="524" height="22" rx="11" fill="#f7d896" opacity=".55"/>
+<rect x="40" y="40" width="944" height="944" rx="220" fill="url(#gloss)"/>
+</g></svg>

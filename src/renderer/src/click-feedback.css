@@ -1,0 +1,10 @@
+/* Click feedback matching the central top switch: nothing changes at rest; while the mouse is down the button moves
+ * down 1px (.12s ease), with no scaling or colour change. Covers ← Library, ← previous / next →, A− / 100% / A+,
+ * the BHS/Aleppo/… toggles, [메모]/[평행본문], the Local Search [검색] button, the Library back button,
+ * Library rows (corpora, books, chapters, documents, 분할 열기) and [구절 검색].
+ * Revert: delete this file and its import in main.tsx. */
+.reader-toolbar-leading button,.reader-navigation button,.library-font-control button,.translation-toggles button,.parallels-toggle,.button-row .primary,.library-navigation-bar button,.library-entry button,.library-corpus-row,.library-finder-controls>.verse-search-open{transition:transform .12s ease}
+.reader-toolbar-leading button:active:not(:disabled),.reader-navigation button:active:not(:disabled),.library-font-control button:active:not(:disabled),.translation-toggles button:active:not(:disabled),.parallels-toggle:active:not(:disabled),.button-row .primary:active:not(:disabled),.library-navigation-bar button:active:not(:disabled),.library-entry button:active:not(:disabled),.library-corpus-row:active:not(:disabled),.library-finder-controls>.verse-search-open:active:not(:disabled){transform:translateY(1px)}
+/* Library rows open the next level as soon as the click ends, so the press is shown at once rather than eased in. */
+.library-entry button:active:not(:disabled),.library-corpus-row:active:not(:disabled){transition-duration:0s}
+@media(prefers-reduced-motion:reduce){.reader-toolbar-leading button,.reader-navigation button,.library-font-control button,.translation-toggles button,.parallels-toggle,.button-row .primary,.library-navigation-bar button,.library-entry button,.library-corpus-row,.library-finder-controls>.verse-search-open{transition:none}}

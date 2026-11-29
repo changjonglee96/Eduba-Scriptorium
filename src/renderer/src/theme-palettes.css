@@ -1,0 +1,122 @@
+/* The named light themes reuse every mode's existing layout and component rules. */
+:root[data-theme="terracotta"] {
+  color-scheme: light;
+  color: #332b28;
+  --text: #332b28;
+  --bg: #f4f0ea;
+  --panel: #fffdfa;
+  --surface: #fffdfa;
+  --side: #efe4dd;
+  --sideText: #3d2b27;
+  --border: #d9c8bd;
+  --muted: #705f59;
+  --accent: #965341;
+  --accent2: #f3e5dd;
+  --hover: #f3e5dd;
+  --danger: #a43b39;
+  --shadow: 0 14px 40px rgba(65, 39, 31, .12);
+  --sidebar-border: #c7aea0;
+  --theme-selection: #f0cdb8;
+  --theme-selection-ink: #34251f;
+  --theme-selection-rule: #a35b48;
+  --theme-annotation: #6b92a4;
+}
+
+:root[data-theme="maine-forest"] {
+  color-scheme: light;
+  color: #34382f;
+  --text: #34382f;
+  --bg: #f3f0e8;
+  --panel: #f8f6f0;
+  --surface: #f8f6f0;
+  --side: #e4e0d5;
+  --sideText: #34382f;
+  --border: #d0ccbf;
+  --muted: #a7a293;
+  --accent: #4f5d45;
+  --accent2: #e4e0d5;
+  --hover: #dbd7ca;
+  --danger: #a43b39;
+  --shadow: 0 14px 40px rgba(52, 56, 47, .14);
+  --sidebar-border: #c6c1b4;
+  --theme-selection: #d4d8c7;
+  --theme-selection-ink: #34382f;
+  --theme-selection-rule: #4f5d45;
+  --theme-annotation: #73818b;
+  /* Marker symbols (?, ×, V …) and supplied letters: the olive accent is nearly the text colour here, so use a warm rust. */
+  --manuscript-mark: #a4452a;
+}
+
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .sidebar-footer button {
+  border-color: var(--sidebar-border);
+}
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .sidebar-footer hr {
+  border-top-color: var(--sidebar-border);
+}
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .corpus-row:hover:not(:has(input:disabled)) {
+  background: color-mix(in srgb, var(--accent) 17%, var(--side));
+}
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .corpus-row.selected,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .corpus-row.selected:hover {
+  background: color-mix(in srgb, var(--accent) 30%, var(--side));
+}
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .research-results mark,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .context-token-strip mark,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .reader-token-strip .target-token {
+  background: var(--theme-selection);
+  color: var(--theme-selection-ink);
+}
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .source-token.selected-token,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .catss-token.selected-token,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .witness-token.selected-token,
+:root:is([data-theme="terracotta"],[data-theme="maine-forest"]) .source-token.aligned-token {
+  background: color-mix(in srgb, var(--theme-selection) 65%, transparent);
+  box-shadow: inset 0 -1px var(--theme-selection-rule);
+}
+
+/* The centered workspace bar takes a palette-specific color. */
+.app-shell > .topbar { height:54px; background:var(--topbar-mode-bg,var(--panel)); transition:background-color 150ms ease-out; }
+.app-shell > .topbar[data-workspace-mode="local"] { --topbar-mode-bg:color-mix(in srgb,var(--panel) 90%,var(--accent) 10%); }
+.app-shell > .topbar[data-workspace-mode="codex"] { --topbar-mode-bg:color-mix(in srgb,var(--panel) 86%,var(--side) 14%); }
+.app-shell > .topbar[data-workspace-mode="library"] { --topbar-mode-bg:color-mix(in srgb,var(--panel) 84%,var(--accent2,var(--accent)) 16%); }
+:root[data-theme="terracotta"] .app-shell > .topbar,
+:root[data-theme="maine-forest"] .app-shell > .topbar { --topbar-mode-bg:var(--accent); color:#fff; border-bottom-color:color-mix(in srgb,var(--accent) 80%,#000); }
+:root[data-theme="light"] .app-shell > .topbar { --topbar-mode-bg:#2e4152; color:#e6ecf1; border-bottom-color:#26364445; }
+/* Translation prose uses the same full-contrast ink as the original text. */
+.document-reader .parallel-translation:is([lang="en"],[lang="ko"]),
+.document-reader .parallel-korean,
+.document-reader .parallel-english,
+.document-reader .reader-translation,
+.document-reader .external-parallel-translation,
+.parallel-popup-body p:is([lang="en"],[lang="ko"]) { color:var(--text,inherit); opacity:1; }
+:root[data-theme="maine-forest"] .manuscript-marker-wrap,
+:root[data-theme="maine-forest"] .aleppo-marker { color:var(--manuscript-mark,#39492E); }
+:root[data-theme="dark"] .app-shell > .topbar[data-workspace-mode="local"] { --topbar-mode-bg:#222b34; }
+:root[data-theme="dark"] .app-shell > .topbar[data-workspace-mode="codex"] { --topbar-mode-bg:#1b2825; }
+:root[data-theme="dark"] .app-shell > .topbar[data-workspace-mode="library"] { --topbar-mode-bg:#202832; }
+:root[data-theme="dark"] .app-shell > .topbar { color:#e4e9ee; }
+.app-shell > .topbar .segmented { background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%); gap:0; box-shadow:none; }
+.app-shell > .topbar .segmented button { color:inherit; background:transparent; border-radius:6px; box-shadow:none; transition:box-shadow .16s ease,transform .16s cubic-bezier(.2,.8,.2,1); }
+.app-shell > .topbar .segmented button:hover:not(:disabled) { background:transparent; box-shadow:none; }
+.app-shell > .topbar .segmented button.active { background:var(--panel); color:var(--accent); box-shadow:none; transform:none; }
+.app-shell > .topbar .segmented button.active:hover:not(:disabled) { background:var(--panel); color:var(--accent); }
+.app-shell > .topbar .segmented button:active:not(.active) { background:transparent; box-shadow:none; transform:none; }
+.app-shell > .topbar .segmented button>* { transition:transform .12s ease; }
+.app-shell > .topbar .segmented button:active>* { transform:translateY(1px); }
+.app-shell > .topbar .topbar-actions > button { color:inherit; background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 82%,#000 18%); border-color:transparent; }
+.app-shell > .topbar .topbar-actions > button:hover:not(:disabled) { background:color-mix(in srgb,var(--topbar-mode-bg,var(--panel)) 88%,#fff 12%); border-color:transparent; }
+@media(prefers-reduced-motion:reduce){.app-shell > .topbar .segmented button{transition:none}}
+
+.modal.settings h3 { margin-top:18px; margin-bottom:9px; }
+.settings-choice-grid,.settings-memo { display:grid; grid-template-columns:minmax(7rem,max-content) minmax(0,17rem); column-gap:12px; row-gap:8px; align-items:center; }
+.settings-choice-grid select,.settings-memo select { width:100%; min-width:0; }
+/* Maine Forest: distinct sage green separates a selected word from the olive verse tint.
+   Mostly opaque fill keeps contrast when the verse highlight is enabled. */
+:root[data-theme="maine-forest"] .source-token.selected-token,
+:root[data-theme="maine-forest"] .catss-token.selected-token,
+:root[data-theme="maine-forest"] .witness-token.selected-token,
+:root[data-theme="maine-forest"] .source-token.aligned-token {
+  background: rgb(188 201 176 / 72%);
+  color: #34382f;
+  box-shadow: inset 0 -1px #637755;
+}

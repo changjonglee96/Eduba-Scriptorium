@@ -1,0 +1,110 @@
+{
+  "name": "eduba-scriptorium",
+  "productName": "Eduba Scriptorium",
+  "version": "2.3.4",
+  "packageManager": "pnpm@11.19.0",
+  "author": "Eduba Scriptorium",
+  "private": true,
+  "description": "Private research software for Hebrew Bible and Ancient Near Eastern corpora.",
+  "main": "./out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "electron-vite build",
+    "postinstall": "electron-builder install-app-deps",
+    "dist": "node scripts/build-macos-release.mjs --mode adhoc",
+    "dist:mac:adhoc": "node scripts/build-macos-release.mjs --mode adhoc",
+    "dist:mac:developer-id": "node scripts/build-macos-release.mjs --mode developer-id"
+  },
+  "dependencies": {
+    "@openai/codex-sdk": "0.149.1",
+    "@xmldom/xmldom": "^0.9.12",
+    "better-sqlite3": "13.0.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "26.3.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "5.0.4",
+    "electron": "44.0.0",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "jsdom": "30.0.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.6",
+    "vitest": "4.1.11"
+  },
+  "build": {
+    "appId": "com.changjonglee.ancientcorpuslibrary",
+    "productName": "Eduba Scriptorium",
+    "asar": true,
+    "forceCodeSigning": true,
+    "beforePack": "scripts/macos/before-pack.cjs",
+    "afterPack": "scripts/macos/after-pack.cjs",
+    "afterSign": "scripts/macos/after-sign.cjs",
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*.node"
+    ],
+    "npmRebuild": true,
+    "files": [
+      "out/**/*",
+      "resources/**/*",
+      "package.json",
+      "!node_modules/@openai/codex-darwin-*/**",
+      "!node_modules/@openai/codex-linux-*/**",
+      "!node_modules/@openai/codex-win32-*/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      }
+    ],
+    "mac": {
+      "identity": "-",
+      "type": "distribution",
+      "strictVerify": true,
+      "hardenedRuntime": true,
+      "notarize": false,
+      "entitlements": "build/entitlements.mac.adhoc.plist",
+      "entitlementsInherit": "build/entitlements.mac.adhoc.plist",
+      "category": "public.app-category.education",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Eduba Scriptorium ${version} Ad-hoc",
+      "artifactName": "Eduba-Scriptorium-${version}-${arch}-Ad-hoc.${ext}",
+      "contents": [
+        {
+          "x": 140,
+          "y": 210,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 210,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}

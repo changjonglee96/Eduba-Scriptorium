@@ -1,0 +1,187 @@
+.document-reader.parallels-enabled {position:relative}
+.document-reader.parallels-enabled .reader-text {
+  width:min(var(--library-reading-column-width,100%),calc(100% - 116px));
+  margin-inline-start:max(0px,calc((100% - var(--library-reading-column-width,100%) - 116px) / 2));
+  margin-inline-end:auto;
+}
+.parallel-rail-layer{position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:inset(var(--parallel-rail-clip-top,0px) -100vw -100vw -100vw)}
+/* The sticky toolbar/controls hide the main text with an opaque background; extend that same surface across the whole
+   scroll viewport so the right-margin rail is hidden at the identical y-coordinate (also covers a one-frame scroll lag). */
+.document-reader.parallels-enabled .reader-sticky-controls::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;background:var(--bg);z-index:-1;pointer-events:none}
+/* The toolbar scrolls horizontally, so a wide pseudo-element would widen its scroll range; a clipped shadow paints the same surface. */
+.document-reader.parallels-enabled>.reader-toolbar{box-shadow:0 0 0 100vw var(--bg);clip-path:inset(0 -100vw)}
+.parallel-rail {position:absolute;z-index:2;display:grid;grid-auto-flow:column;align-content:start;align-items:start;overflow:visible;pointer-events:none}
+.parallel-rail button {box-sizing:border-box;min-width:0;max-width:100%;height:24px;display:flex;align-items:center;gap:5px;padding:2px 4px;border:0;border-radius:2px;background:transparent;color:var(--muted);font-size:12px;line-height:20px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
+.parallel-rail button:hover,.parallel-rail button:focus-visible {color:var(--accent);text-decoration:underline;background:var(--panel)}
+.parallel-rail-fallback{display:flex;justify-content:flex-end;max-width:100%;margin-top:2px}.parallel-rail-fallback button{border:0;background:transparent;color:var(--muted);font-size:11px;cursor:pointer}.parallel-rail-fallback button:hover,.parallel-rail-fallback button:focus-visible{color:var(--accent);text-decoration:underline}
+.document-reader .reader-sticky-controls:has(.bhs-parallels-toggle-slot) {grid-template-columns:max-content minmax(0,1fr);grid-template-rows:3.75rem auto}
+.bhs-parallels-toggle-slot {grid-column:2;grid-row:1;align-self:center;justify-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;width:100%}
+.relation-toolbar-controls{order:2;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;max-width:100%}
+.relation-toggles{display:flex;gap:4px;white-space:nowrap;flex:none}
+.relation-toggles button{font-size:12px;padding:5px 7px}
+.relation-dot{display:inline-block;width:6px;height:6px;flex:none;border-radius:50%;opacity:.72}
+.relation-dot-parallel{background:#4c8dca}
+.relation-dot-testament-nt{background:#c75b54}
+.relation-dot-mishnah{background:#16833d;opacity:1}
+.parallel-rail .parallel-last-visible{padding-inline-end:31px}
+.parallel-rail .parallel-overflow{position:absolute;right:0;bottom:0;min-width:30px;height:20px!important;padding:1px 3px!important;font-size:11px!important;color:var(--accent)!important;background:var(--panel);border:1px solid var(--border);border-radius:3px}
+.parallels-toggle[aria-pressed=true] {background:var(--accent);color:var(--panel)}
+.parallel-popup {position:fixed;z-index:40;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;box-shadow:0 3px 12px #0002;font-size:15px;overflow:hidden}
+.parallel-popup header,.parallel-popup nav {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.parallel-popup-navigation select {width:auto;max-width:14em;min-width:0;flex:0 1 auto;margin-right:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:4px}
+.parallel-popup-navigation button{flex:none;min-width:34px;min-height:30px;padding:3px 9px;font-size:17px;line-height:1}
+.parallel-popup footer {flex-shrink:0}
+.parallel-popup-body {flex:0 0 auto;line-height:1.65}
+.parallel-popup-body p {margin:.2rem 0 .4rem}
+.parallel-popup-body .parallel-hebrew {font-size:1.12em;line-height:1.8}
+.parallel-popup {overflow-y:auto;overscroll-behavior:contain}
+.parallel-popup:focus {outline:none}
+.parallel-popup-body small {color:var(--muted)}
+.anchored-relation-popup{animation:relation-popup-in var(--motion-panel,180ms) ease-out both}
+.anchored-relation-popup.closing{animation:relation-popup-out 180ms ease-in both;pointer-events:none}
+.find-in-document{position:relative;z-index:auto;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;gap:.25rem;flex:1 1 10rem;min-width:0;padding:0;background:transparent;box-shadow:none;border:0;border-radius:0}
+.find-in-document input{box-sizing:border-box;flex:1 1 auto;width:auto;min-width:2.5rem;padding:.35rem .45rem}
+.find-in-document span{flex:none;min-width:2.4rem;font-size:11px}
+.find-in-document button{flex:none;padding:.25rem .4rem}
+@keyframes relation-popup-in{from{opacity:0;scale:.25}to{opacity:1;scale:1}}
+@keyframes relation-popup-out{from{opacity:1;scale:1}to{opacity:0;scale:.25}}
+@media(prefers-reduced-motion:reduce){.anchored-relation-popup,.anchored-relation-popup.closing{animation-duration:1ms}}
+
+/* Compact Find: identical width for every corpus. Right edge sits against the remaining relation toggles (or the right side when
+   there are none); the left edge ends just right of the toolbar center. Never flex-grows over the spare toolbar space. */
+.reader-sticky-controls{container-type:inline-size}
+.reader-sticky-controls .find-in-document{--find-width:clamp(9rem,calc(50cqi - 9.5rem),26rem);flex:0 1 var(--find-width);width:var(--find-width);max-width:100%;min-width:min(9rem,100%);margin-inline-start:auto;justify-self:end}
+.reader-sticky-controls .find-in-document input{width:auto;min-width:0;flex:1 1 auto}
+/* Keep Find, Memo, and the unified Parallels toggle in the original controls row. */
+.document-reader .reader-sticky-controls:has(.reader-toolbar-inline-actions){display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:3.75rem auto;column-gap:.4rem;row-gap:0;min-height:3.75rem}
+.document-reader .reader-sticky-controls:has(.reader-toolbar-inline-actions) .translation-toggles{grid-column:1;grid-row:1;align-self:center;align-items:center;margin:0}
+.reader-toolbar-inline-actions{grid-column:2;grid-row:1;min-width:0;min-height:3.75rem;display:flex;align-items:center;justify-content:flex-end;gap:.4rem;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none}
+
+.find-in-document-slot{display:flex;align-items:center;flex:0 1 auto;width:0;min-width:0}
+.find-in-document-slot:has(.find-in-document){flex:0 1 clamp(9rem,calc(50cqi - 9.5rem),26rem);width:clamp(9rem,calc(50cqi - 9.5rem),26rem)}
+.reader-toolbar-inline-actions .find-in-document{flex:1 1 auto;width:100%;max-width:100%;min-width:0;margin:0;justify-self:auto}
+.reader-toolbar-inline-actions .find-in-document input{width:auto;min-width:0;flex:1 1 auto}
+.memo-toggle-slot,.bhs-parallels-toggle-slot{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;min-height:3.75rem;margin:0}
+.bhs-parallels-toggle-slot{width:auto;min-width:0;gap:6px}
+.bhs-parallels-toggle-slot>.relation-toolbar-controls{order:0}
+.document-reader .reader-sticky-controls:has(.reader-toolbar-inline-actions) .library-reading-width-divider{grid-column:1/-1;grid-row:2;flex:0 0 100%}
+
+.mishnah-link-basis{margin:0 0 .45rem;font-size:12px;color:var(--muted)}
+.parallel-popup .mishnah-reference-text{line-height:1.55;white-space:normal}
+
+/* Dot colour by target group (user links; Settings › Parallels). OT/NT/Mishnah match the curated dots. */
+.relation-dot-group-ot{background:#4c8dca}
+.relation-dot-group-dss{background:#8DBF00} /* approved lime; inherit shared dot opacity */
+.relation-dot-group-nt{background:#c75b54}
+.relation-dot-group-mishnah{background:#16833d;opacity:1}
+.relation-dot-group-ugaritic{background:#d9822b}
+.relation-dot-group-cuneiform{background:#2b2b38;box-shadow:0 0 0 1px rgba(201,162,39,.9)}
+/* Obsidian + gold ring: a lighter core on the dark theme so the dot stays visible. */
+:root[data-theme="dark"] .relation-dot-group-cuneiform{background:#4a4a5e}
+.relation-dot-group-classical_greek{background:#c43e96;opacity:1}
+.relation-dot-group-hittite{background:#8b6b3d}
+.relation-dot-group-egyptian{background:#c9a227}
+.relation-dot-group-cairo_geniza{background:#8c6bb1}
+.relation-dot-group-extra_biblical{background:#5B6573;opacity:1}
+.parallel-user-text{white-space:pre-wrap;line-height:1.7}
+.manuscript-popup-token{position:relative}
+.parallel-popup footer:has(.parallel-remove-button){display:flex;align-items:flex-end}
+.parallel-popup footer .parallel-remove-button{margin-inline-start:auto;padding:2px 8px;font-size:11px;color:var(--muted);background:transparent;border-color:transparent}
+.parallel-popup footer .parallel-remove-button:hover{color:var(--danger);border-color:var(--border)}
+.parallel-item-menu.parallel-item-menu{position:fixed;z-index:60;min-width:0;width:auto;padding:3px;gap:0}
+.parallel-item-menu.parallel-item-menu button{min-height:0;padding:3px 10px;font-size:11px;line-height:1.3;white-space:nowrap}
+
+/* [평행본문 연결] dialog */
+.parallel-link-backdrop{z-index:50}
+.parallel-link-dialog{position:fixed;left:50%;top:8vh;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));max-height:84vh;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}
+.parallel-link-dialog>header{display:flex;align-items:center;gap:10px}
+.parallel-link-dialog>header h2{margin:0;font-size:16px}
+.parallel-link-source{color:var(--muted);font-size:13px}
+.parallel-link-dialog>header button{margin-left:auto;border:0;background:transparent;font-size:18px;line-height:1;padding:2px 6px}
+.parallel-link-dialog>input{box-sizing:border-box;width:100%;height:34px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px}
+.parallel-link-browser{min-height:180px;max-height:46vh;overflow:auto;border:1px solid var(--border);border-radius:6px}
+.parallel-link-crumbs{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12px}
+.parallel-link-crumbs button{padding:2px 8px;font-size:12px}
+.parallel-link-results{list-style:none;margin:0;padding:0}
+.parallel-link-results button{width:100%;display:flex;align-items:baseline;gap:8px;padding:7px 10px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;text-align:left}
+.parallel-link-results button:hover{background:var(--accent2)}
+.parallel-link-results em{font-style:normal;font-size:11px;color:var(--muted);min-width:4.5em}
+.parallel-link-results small{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.parallel-link-empty{padding:10px;color:var(--muted);font-size:12px}
+.parallel-link-unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--border)}
+.parallel-link-unit.target{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.parallel-link-unit-label{font-size:12px;color:var(--muted);white-space:nowrap}
+.parallel-link-unit-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.parallel-link-unit button{padding:2px 10px;font-size:12px}
+.parallel-link-pending{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.parallel-link-pending li{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 8px;border:1px solid var(--border);border-radius:12px;font-size:12px}
+.parallel-link-pending button{border:0;background:transparent;padding:0 4px;line-height:1}
+.parallel-link-message{margin:0;font-size:12px;color:var(--danger)}
+.parallel-link-dialog>footer{display:flex;align-items:center;gap:8px}
+.parallel-link-dialog>footer span{margin-right:auto;font-size:11px;color:var(--muted)}
+.settings-parallel-groups{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.settings-parallel-groups label{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 9px;border:1px solid var(--border);border-radius:999px;background:var(--panel);font-size:12px;cursor:pointer;user-select:none;transition:background-color 120ms,border-color 120ms,opacity 120ms}
+.settings-parallel-groups label:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.settings-parallel-groups label:has(input:checked){background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+.settings-parallel-groups label:not(:has(input:checked)){opacity:.55}
+.settings-parallel-groups label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.settings-parallel-groups input{position:absolute;opacity:0;pointer-events:none}
+.settings-parallel-groups .relation-dot{width:8px;height:8px;opacity:1}
+.settings-hidden-parallels-group>summary{cursor:pointer;font-size:12px;color:var(--muted);padding:2px 0;user-select:none}
+.settings-hidden-parallels-group>summary small{margin-left:4px}
+.settings-hidden-parallels-group[open]>summary{margin-bottom:6px}
+.settings-hidden-parallels{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto}
+.settings-hidden-parallels li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px}
+.settings-hidden-parallels li span{flex:1;min-width:0}
+.settings-hint{margin:4px 0 6px;font-size:12px;color:var(--muted)}
+.settings-empty{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.parallel-user-passage .cuneiform-line,.parallel-user-passage .script-line-text,.parallel-user-passage .ugaritic-script{margin:0 0 .45rem}
+.parallel-user-translation{margin:.45rem 0 0;color:var(--text);line-height:1.6}
+.parallel-user-translation small{display:block;font-size:11px;color:var(--muted)}
+/* Popup: script lines a step smaller than in the Reader. */
+.parallel-popup .parallel-user-passage .cuneiform-line,.parallel-popup .parallel-user-passage .cuneiform-line[data-script],:root[data-font-assurbanipal="ready"] .parallel-popup .parallel-user-passage .cuneiform-line[data-script]{font-size:1.05em;line-height:1.5}
+.parallel-popup .parallel-user-passage .script-line-text{font-size:.88em}
+.parallel-link-more{justify-content:center;color:var(--muted);font-size:12px}
+/* Library [구절 검색] */
+.verse-search-dialog{z-index:60}
+.verse-search-note{margin:0;color:var(--muted);font-size:12px}
+.verse-search-row{display:flex;gap:8px}
+.verse-search-row input{flex:1;min-width:0;height:34px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:13px}
+.verse-search-scope{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px}
+/* Same feel as the top-right tool buttons: raised, lifts on hover, looks pushed in when selected. */
+:is(.verse-search-scope,.settings-segmented) button{display:inline-grid;place-items:center;max-width:12em;height:34px;padding:0 13px;border:0;border-radius:7px;background:var(--panel);color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 2px 4px #0004;transition:box-shadow .16s ease,transform .16s cubic-bezier(.2,.8,.2,1),color .16s ease,background-color .16s ease}
+:is(.verse-search-scope,.settings-segmented) button:hover:not(.selected){color:var(--text);box-shadow:0 4px 7px #0004;transform:translateY(-1px)}
+:is(.verse-search-scope,.settings-segmented) button.selected{background:color-mix(in srgb,var(--panel) 88%,#000 12%);color:var(--accent);box-shadow:inset 0 2px 4px #0004;transform:translateY(1px)}
+:is(.verse-search-scope,.settings-segmented) button:active:not(.selected){box-shadow:inset 0 2px 4px #0004;transform:translateY(1px) scale(.97)}
+:is(.verse-search-scope,.settings-segmented) button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.verse-search-count{margin:0;padding:6px 10px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
+.verse-search-results .parallel-link-results button{align-items:flex-start}
+.verse-search-results .parallel-link-results em{flex:none;min-width:6.5em}
+.verse-search-edition{flex:none;color:var(--muted);font-size:11px;min-width:3.2em}
+.verse-search-text{flex:1;min-width:0;font-size:13px;line-height:1.45;white-space:normal}
+.verse-search-text mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:2px}
+.verse-search-pages{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px}
+/* [구절 검색] sits beside the [문헌 찾기] input: same height, border and radius as the input, aligned to its baseline row */
+.library-finder-controls>.verse-search-open{flex:none;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:37px;padding:0 13px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.library-finder-controls>.verse-search-open::before{content:"";width:12px;height:12px;flex:none;background:currentColor;opacity:.7;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M10.5 10.5 15 15' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M10.5 10.5 15 15' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.library-finder-controls>.verse-search-open:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--accent)}
+.library-finder-controls>.verse-search-open[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
+.library-finder-controls>.verse-search-open:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+
+:root[data-theme="dark"] .relation-dot-group-mishnah,:root[data-theme="dark"] .relation-dot-mishnah{background:#57c976}
+:root[data-theme="dark"] .relation-dot-group-extra_biblical{background:#5B6573}
+:root[data-theme="dark"] .relation-dot-group-classical_greek{background:#ec7cc3}
+
+/* Keep Find readable at small sizes without stretching across a wide Reader.
+   The existing controls row scrolls when the controls no longer fit. */
+.document-reader .reader-sticky-controls:has(.reader-controls-row){display:block;min-width:0}
+.reader-controls-row{display:flex;align-items:center;gap:.4rem;min-width:0;min-height:3.75rem;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
+.document-reader .reader-controls-row>.translation-toggles{flex:0 0 auto;width:max-content;align-items:center;margin:0;flex-wrap:nowrap}
+.reader-controls-row .translation-toggles>button{flex:0 0 auto;white-space:nowrap}
+.reader-controls-row .reader-toolbar-inline-actions{flex:1 0 auto;min-width:max-content;overflow:visible;justify-content:flex-end}
+.reader-controls-row .find-in-document-slot:has(.find-in-document){flex:0 1 25rem;width:25rem;min-width:21rem;max-width:25rem}
+.reader-controls-row .find-in-document{width:100%;max-width:none}
+.reader-controls-row .memo-toggle-slot,.reader-controls-row .bhs-parallels-toggle-slot{flex:0 0 auto}
+.reader-controls-row button{white-space:nowrap}
+/* Keep the lexicon header compact while Find is closed. */
+.corpus-bdb .reader-controls-row:not(:has(.find-in-document)),.corpus-bdb .reader-toolbar-inline-actions:not(:has(.find-in-document)){min-height:0}

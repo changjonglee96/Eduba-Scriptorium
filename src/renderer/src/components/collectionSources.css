@@ -1,0 +1,13 @@
+.collection-source-notes{margin:1.5rem 0;max-width:var(--library-text-width,70rem)}
+.collection-source-notes p{white-space:pre-wrap;line-height:1.6;color:var(--text)}
+.collection-source-notes details{margin:.65rem 0;padding:.65rem .85rem;border:1px solid var(--border);border-radius:7px}
+.collection-source-notes summary{cursor:pointer;color:var(--muted)}
+.corpus-extra_biblical .source-context,.corpus-extra_biblical .word-token{font-family:Georgia,"Times New Roman",serif}
+.corpus-cairo_geniza .reader-line{align-items:baseline}
+.corpus-cairo_geniza .reader-line-label{overflow-wrap:anywhere;line-height:1.55}
+.collection-mark-supplied,.collection-mark-unclear,.collection-mark-illegible,.collection-mark-gap,.collection-mark-damage,.collection-mark-surplus{opacity:.55}
+.collection-mark-del{text-decoration:line-through;opacity:.55}
+.corpus-cairo_geniza .manuscript-marker{position:relative}
+/* Enlarge only the pointer target, not the superscript or the verse layout. */
+.corpus-cairo_geniza .manuscript-marker::before{content:'';position:absolute;inset:-5px -4px;min-width:16px;min-height:16px}
+.corpus-cairo_geniza .manuscript-marker-wrap{z-index:2}

@@ -1,0 +1,27 @@
+node_modules/
+out/
+dist/
+release/
+*.log
+.DS_Store
+coverage/
+Eduba * Release/
+Eduba * Ad-hoc/
+*.dmg
+# local curation-script caches
+bhs_cache.pkl
+
+# Private research and local development workfiles
+/artifacts
+/docs/history
+/memory
+/scripts/curation-tools
+/scripts/data
+/scripts/cross-reference-data
+/build/icon-candidates
+/AGENT_HANDOFF.md
+/PROJECT_HANDOFF.md
+/RELEASE_1.0.0.md
+/RESEARCH_MASORAH_MAM_2026-10-11.md
+/REVIEW_1.0.0.md
+/resources/native/
