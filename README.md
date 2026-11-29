@@ -1,6 +1,6 @@
 # Eduba Scriptorium
 
-macOS research software for searching Hebrew Bible and Ancient Near Eastern SQLite corpora directly or investigating them conversationally through the official OpenAI Codex SDK.
+macOS research software for searching Hebrew Bible and Ancient Near Eastern corpora
 
 Database can be downloaded from Google Drive: https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ
 
