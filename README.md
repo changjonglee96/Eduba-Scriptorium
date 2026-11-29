@@ -1,8 +1,9 @@
 # Eduba Scriptorium
 
-macOS research software for searching Hebrew Bible and Ancient Near Eastern corpora
+macOS research software for searching Hebrew Bible and Ancient Near Eastern corpora.
 
-Database can be downloaded from Google Drive: https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ
+Installers are available under [Releases](https://github.com/changjonglee96/Eduba-Scriptorium/releases).
+Database can be downloaded from [Google Drive](https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ)
 
 ## Requirements and installation
 
@@ -28,8 +29,6 @@ npm run dist
 ```
 
 The first launch asks for the corpus research root. It is remembered in the app's local settings and can be changed in Settings. Select the folder containing your downloaded corpus databases.
-
-Installers are available under [Releases](https://github.com/changjonglee96/Eduba-Scriptorium/releases). Obtain the corpus databases separately before opening the Reader.
 
 Updates are manual: download the newer DMG, quit the running app, and drag **Eduba Scriptorium.app** onto Applications, choosing Replace when Finder asks. The stable bundle identifier is `com.changjonglee.ancientcorpuslibrary`; the bundle ID and profile path are retained across the 0.5.14 display-name change. No updater service, background update check, or automatic download is included.
 
