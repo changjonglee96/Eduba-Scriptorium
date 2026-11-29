@@ -39,7 +39,7 @@ Persistent state is stored outside the app bundle under `~/Library/Application S
 
 ## Supported corpora
 
-BHS, DSS, Samaritan Pentateuch, Targum, Syriac, Mishnah, Ugaritic, ORACC, CDLI, Hittite, LXX, New Testament, Classical Greek, and Egyptian are searchable corpora. BDB is a Library reference resource; translations are a separate display-only SQLite layer. The BHS detector also recognizes `bhs_2021.sqlite`/`bhsa_2021.sqlite` while retaining `BHS.sqlite` as the registry filename. New Testament research uses only `Greek/macula-greek-main/sqlite/macula_nt.sqlite`; the former MorphGNT database under `Greek/NT` is not detected or queried.
+BHS, DSS, Samaritan Pentateuch, Targum, Syriac, Mishnah,Cairo geniza, Extra-biblical, Ugaritic, ORACC, CDLI, Hittite, LXX, New Testament, Classical Greek, and Egyptian are searchable corpora. BDB is a Library reference resource; translations are a separate display-only SQLite layer. The BHS detector also recognizes `bhs_2021.sqlite`/`bhsa_2021.sqlite` while retaining `BHS.sqlite` as the registry filename. New Testament research uses only `Greek/macula-greek-main/sqlite/macula_nt.sqlite`; the former MorphGNT database under `Greek/NT` is not detected or queried.
 
 Reader passage and token context menus support personal highlights and plain-text notes. These are stored separately from corpus data at `<Research Root>/.ancient-corpus-library/annotations.sqlite`; corpus SQLite files remain read-only. Bible Local Search can be scoped to a book actually present in the selected corpus. Reader `Search this form` for BHS ignores cantillation and dagesh but preserves vowels.
 
