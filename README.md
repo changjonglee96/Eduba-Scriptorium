@@ -1,5 +1,7 @@
 # Eduba Scriptorium
 
+![Original Eduba Scriptorium artwork from the macOS 1.0.2 launch](docs/screenshots/launch-artwork.png)
+
 macOS research software for searching Hebrew Bible and Ancient Near Eastern corpora.
 
 Installers are available under [Releases](https://github.com/changjonglee96/Eduba-Scriptorium/releases).
@@ -114,15 +116,6 @@ Use **Split View** in the top toolbar to open a second pane. Choose **Open in Sp
 For the Mac app setup, install **ChatGPT for macOS**, sign in with your ChatGPT account, then choose **Codex → Select ChatGPT app…** in Eduba. If Eduba cannot find the Codex executable inside ChatGPT, select a separately installed official Codex CLI, as noted in the installation requirements.
 
 Ask questions about word frequencies, distributions, or patterns across your corpora. The agent investigates the SQLite databases in your research folder in read-only mode, with web search and external network access disabled for its research tools. The Codex service itself requires an internet connection. Review the reported method and query evidence to see how a result was obtained.
-
-<details>
-<summary>Original Eduba Scriptorium launch artwork</summary>
-
-![Original Eduba Scriptorium artwork from the macOS 1.0.2 launch](docs/screenshots/launch-artwork.png)
-
-*The version shown is from the original artwork. Use Releases for current installers.*
-
-</details>
 
 ## Credits & Licenses
 
