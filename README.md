@@ -2,6 +2,8 @@
 
 macOS research software for searching Hebrew Bible and Ancient Near Eastern SQLite corpora directly or investigating them conversationally through the official OpenAI Codex SDK.
 
+Database can be downloaded from Google Drive: https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ
+
 ## Requirements and installation
 
 - macOS (Apple Silicon is the current tested target)
