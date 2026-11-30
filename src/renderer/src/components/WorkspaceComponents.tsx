@@ -210,9 +210,16 @@ function ParallelSettings({settings,onSave}:{settings:AppSettings;onSave(setting
   </div></>
 }
 
-export function SettingsDialog({ open=true, settings, onChangeRoot, onSave, onClose }: { open?:boolean; settings: AppSettings; onChangeRoot(): void; onSave(settings: AppSettings): void; onClose(): void }) {
+export function SettingsDialog({ open=true, settings, version, onChangeRoot, onSave, onClose }: { open?:boolean; settings: AppSettings; version?:string; onChangeRoot(): void; onSave(settings: AppSettings): void; onClose(): void }) {
   const language=settings.language
   const memoSize=settings.memoFontSize??13
+  const [checkingUpdates,setCheckingUpdates]=useState(false)
+  const checkForUpdates=window.ancientSources?.checkForUpdates
+  const check=async()=>{
+    setCheckingUpdates(true)
+    try{await checkForUpdates?.()}finally{setCheckingUpdates(false)}
+  }
+
   return open?<><div className="modal-backdrop" onMouseDown={onClose}><section className="modal settings" role="dialog" aria-modal="true" onMouseDown={e => e.stopPropagation()}>
     <h2>{t(language,'settings')}</h2><h3>{t(language,'general')}</h3><label>{t(language,'researchRoot')}</label><div className="path-row"><code>{settings.researchRoot}</code><button onClick={onChangeRoot}>{t(language,'change')}</button></div>
     <h3>{t(language,'appearance')}</h3><div className="settings-choice-grid"><label htmlFor="theme">{language==='ko'?'테마':'Theme'}</label><select id="theme" value={settings.theme} onChange={e => onSave({ ...settings, theme: e.target.value as AppSettings['theme'] })}><option value="maine-forest">{language==='ko'?'메인 포레스트':'Maine Forest'}</option><option value="terracotta">{language==='ko'?'텍사스 사막':'Texas Desert'}</option><option value="light">{language==='ko'?'캘리포니아 오션':'California Ocean'}</option><option value="dark">{t(language,'dark')}</option>{settings.theme==='system'&&<option value="system">{t(language,'system')}</option>}</select><label htmlFor="verse-style">{language==='ko'?'줄 간격':'Verse dividers'}</label><SettingsSwitch id="verse-style" label={language==='ko'?'줄 간격':'Verse dividers'} checked={settings.reader.verseStyle!=='selection'} onChange={checked=>onSave({...settings,reader:{...settings.reader,verseClickHighlight:settings.reader.verseClickHighlight??settings.reader.verseStyle==='selection',verseStyle:checked?'separators':'selection'}})} onLabel={language==='ko'?'켜짐':'On'} offLabel={language==='ko'?'꺼짐':'Off'}/><label htmlFor="verse-click-highlight">{language==='ko'?'클릭시 하이라이트':'Highlight on click'}</label><SettingsSwitch id="verse-click-highlight" label={language==='ko'?'클릭시 하이라이트':'Highlight on click'} checked={settings.reader.verseClickHighlight??settings.reader.verseStyle==='selection'} onChange={checked=>onSave({...settings,reader:{...settings.reader,verseClickHighlight:checked}})} onLabel={language==='ko'?'켜짐':'On'} offLabel={language==='ko'?'꺼짐':'Off'}/><label htmlFor="bookmark-paper">{language==='ko'?'북마크 종이 효과':'Bookmark paper'}</label><SettingsSwitch id="bookmark-paper" label={language==='ko'?'북마크 종이 효과':'Bookmark paper'} checked={settings.bookmarkPaper===true} onChange={checked=>onSave({...settings,bookmarkPaper:checked})} onLabel={language==='ko'?'켜짐':'On'} offLabel={language==='ko'?'꺼짐':'Off'}/></div>
@@ -222,7 +229,13 @@ export function SettingsDialog({ open=true, settings, onChangeRoot, onSave, onCl
       <span>{language==='ko'?'위치':'Placement'}</span><div className="settings-segmented settings-memo-placement" role="radiogroup" aria-label={language==='ko'?'메모 위치':'Memo placement'}>{(['auto','left','below'] as const).map(value=><button type="button" role="radio" aria-checked={(settings.memoPlacement??'auto')===value} className={(settings.memoPlacement??'auto')===value?'selected':''} key={value} onClick={()=>onSave({...settings,memoPlacement:value})}>{value==='auto'?(language==='ko'?'자동':'Automatic'):value==='left'?(language==='ko'?'왼쪽 여백':'Left margin'):(language==='ko'?'구절 아래':'Under the verse')}</button>)}</div>
     </div>
     <ParallelSettings settings={settings} onSave={onSave}/>
-    <h3>언어/Language</h3><div className="settings-segmented" role="radiogroup" aria-label="언어/Language">{(['ko','en'] as const).map(value=><button type="button" role="radio" aria-checked={language===value} className={language===value?'selected':''} key={value} onClick={()=>onSave({...settings,language:value})}>{value==='ko'?'한국어':'English'}</button>)}</div>{language==='en'&&<div className="settings-korean-toggle"><span>Show Korean translation toggle in English UI</span><SettingsSwitch label="Show Korean translation toggle in English UI" checked={settings.reader.showKoreanInEnglishUi??false} onChange={checked=>onSave({...settings,reader:{...settings.reader,showKoreanInEnglishUi:checked}})} onLabel="On" offLabel="Off"/></div>}<footer><button onClick={onClose}>{t(language,'close')}</button></footer>
+    <h3>언어/Language</h3><div className="settings-segmented" role="radiogroup" aria-label="언어/Language">{(['ko','en'] as const).map(value=><button type="button" role="radio" aria-checked={language===value} className={language===value?'selected':''} key={value} onClick={()=>onSave({...settings,language:value})}>{value==='ko'?'한국어':'English'}</button>)}</div>{language==='en'&&<div className="settings-korean-toggle"><span>Show Korean translation toggle in English UI</span><SettingsSwitch label="Show Korean translation toggle in English UI" checked={settings.reader.showKoreanInEnglishUi??false} onChange={checked=>onSave({...settings,reader:{...settings.reader,showKoreanInEnglishUi:checked}})} onLabel="On" offLabel="Off"/></div>}<footer>
+      {checkForUpdates&&<div className="settings-update-row">
+        {version&&<span>{language==='ko'?`현재 버전 ${version}`:`Current version ${version}`}</span>}
+        <button type="button" disabled={checkingUpdates} onClick={()=>void check()}>{language==='ko'?(checkingUpdates?'업데이트 확인 중…':'업데이트 확인'):(checkingUpdates?'Checking for updates…':'Check for updates')}</button>
+      </div>}
+      <div className="settings-close-row"><button onClick={onClose}>{t(language,'close')}</button></div>
+    </footer>
   </section></div></>:null
 }
 

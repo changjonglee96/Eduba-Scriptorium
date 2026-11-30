@@ -251,6 +251,6 @@ function WorkspaceApp({singleTab,tabActive,tabControls,onCloseTab,onReady,onRequ
       <div className={`split-workspaces ${panes.secondary?'has-secondary':''} ${splitOpen?'is-split':''} ${dragging?'is-dragging':''}`} style={panes.secondary?{gridTemplateColumns:splitOpen?`minmax(0,${splitRatio}fr) 6px minmax(0,${1-splitRatio}fr)`:'minmax(0,1fr) 0px minmax(0,0fr)'}:undefined}>{renderPane(panes.primary!)}{panes.secondary&&<><div className="split-divider" role="separator" aria-orientation="vertical" aria-hidden={!splitOpen} onMouseDown={event=>{if(!splitOpen)return;event.preventDefault();window.getSelection()?.removeAllRanges();setDragging(true)}}/>{renderPane(panes.secondary)}</>}</div>
     </main>
     <AboutDialog open={about} version={version} onClose={()=>setAbout(false)}/>
-    <SettingsDialog open={settingsOpen} settings={settings} onChangeRoot={choose} onSave={persistSettings} onClose={()=>setSettingsOpen(false)}/>
+    <SettingsDialog open={settingsOpen} version={version} settings={settings} onChangeRoot={choose} onSave={persistSettings} onClose={()=>setSettingsOpen(false)}/>
   </div>
 }

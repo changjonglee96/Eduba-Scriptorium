@@ -357,6 +357,7 @@ export interface AncientSourcesApi {
   /** Cmd/Ctrl+W: return true when the renderer handled it (e.g. closed Split View); false lets the window close. */
   onCloseShortcut?(handler: () => boolean): () => void
   getAppVersion(): Promise<string>
+  checkForUpdates?(): Promise<void>
 }
 
 declare global { interface Window { ancientSources: AncientSourcesApi } }

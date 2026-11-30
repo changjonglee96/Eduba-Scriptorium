@@ -33,7 +33,9 @@ npm run dist
 
 The first launch asks for the corpus research root. It is remembered in the app's local settings and can be changed in Settings. Select the folder containing your downloaded corpus databases.
 
-Updates are manual: download the newer DMG, quit the running app, and drag **Eduba Scriptorium.app** onto Applications, choosing Replace when Finder asks. The stable bundle identifier is `com.changjonglee.ancientcorpuslibrary`; the bundle ID and profile path are retained across the 0.5.14 display-name change. No updater service, background update check, or automatic download is included.
+As of 2.3.5, Eduba checks GitHub Releases after startup and offers a download once per new stable Mac version. To check again, select **Check for updates** at the bottom of **Settings**. The download button opens the GitHub release page.
+
+To install the update, download the newer DMG, quit the running app, and drag **Eduba Scriptorium.app** onto Applications, choosing Replace when Finder asks. The stable bundle identifier is `com.changjonglee.ancientcorpuslibrary`; the bundle ID and profile path are retained across the 0.5.14 display-name change.
 
 The application was renamed from Ancient Corpus Library in 0.5.14. Quit the old app before opening Eduba Scriptorium; the renamed bundle may coexist in Applications until you remove the old app. Do not delete its Application Support folder.
 
@@ -147,6 +149,8 @@ Eduba Scriptorium was developed by **Changjong Lee**. The corpora, lexicons, and
 ---
 
 ## 한국어 안내
+
+2.3.5부터 새 Mac 정식 버전이 있으면 앱이 버전당 한 번 알려줍니다. 설정 맨 아래의 업데이트 확인을 누르면 언제든 다시 확인할 수 있습니다. 다운로드를 누르면 GitHub 릴리스 페이지가 열립니다.
 
 ### 로컬 검색
 

@@ -1,3 +1,4 @@
+import {claimUpdateNotification,fetchMacUpdate,macUpdateDialogOptions} from './appUpdates'
 import {readCuneiformFont} from './cuneiformFonts'
 import {installNativeReaderScroll} from './nativeReaderScroll'
 import {loadSearchContextTranslations} from './database/searchContextTranslations'
@@ -164,6 +165,33 @@ function trackWindowState(window:BrowserWindow,savedMaximized?:boolean){
   })
 }
 
+let updateLookup:ReturnType<typeof fetchMacUpdate>|undefined
+let updateDialogOpen=false
+async function checkForMacUpdates(window:BrowserWindow,manual:boolean){
+  if(process.platform!=='darwin'||window.isDestroyed()||updateDialogOpen)return
+  const ko=settings.language==='ko'
+  const pending=updateLookup??=fetchMacUpdate(app.getVersion())
+  try{
+    const update=await pending
+    if(window.isDestroyed()||updateDialogOpen)return
+    updateDialogOpen=true
+    try{
+      if(!update){
+        if(manual)await dialog.showMessageBox(window,{type:'info',message:ko?'새 버전이 없습니다.':'No new version is available.'})
+        return
+      }
+      // Manual checks still offer the same version after dismissal.
+      if(!await claimUpdateNotification(app.getPath('userData'),update.version)&&!manual)return
+      if(window.isDestroyed())return
+      const {response}=await dialog.showMessageBox(window,macUpdateDialogOptions(update.version,settings.language))
+      if(response===0)await shell.openExternal(update.url)
+    }finally{updateDialogOpen=false}
+  }catch{
+    if(manual&&!window.isDestroyed()&&!updateDialogOpen)
+      await dialog.showMessageBox(window,{type:'warning',message:ko?'업데이트를 확인하지 못했습니다.':'Could not check for updates.',detail:ko?'인터넷 연결을 확인하고 다시 시도하세요.':'Check your internet connection and try again.'})
+  }finally{if(updateLookup===pending)updateLookup=undefined}
+}
+
 async function createWindow() {
   const saved=loadWindowState()
   const window = new BrowserWindow({
@@ -210,6 +238,10 @@ async function createWindow() {
   })
   if (process.env.ELECTRON_RENDERER_URL) await window.loadURL(process.env.ELECTRON_RENDERER_URL)
   else await window.loadFile(path.join(dirname, '../renderer/index.html'))
+  if(process.platform==='darwin'&&app.isPackaged&&!process.env.ANCIENT_SOURCES_USER_DATA_PATH){
+    const timer=setTimeout(()=>{void checkForMacUpdates(window,false)},1500)
+    window.once('closed',()=>clearTimeout(timer))
+  }
 }
 
 app.whenReady().then(async () => {
@@ -350,6 +382,10 @@ app.whenReady().then(async () => {
   })
   handle('codex:cancel',(operationId:string)=>cancelDirectResearch(operationId))
   handle('app:version', () => app.getVersion())
+  if(process.platform==='darwin')ipcMain.handle('app:check-for-updates',event=>{
+    const window=BrowserWindow.fromWebContents(event.sender)
+    if(window)return checkForMacUpdates(window,true)
+  })
 
   await createWindow()
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) void createWindow() })

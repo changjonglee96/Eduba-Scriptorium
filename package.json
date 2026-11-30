@@ -1,7 +1,7 @@
 {
   "name": "eduba-scriptorium",
   "productName": "Eduba Scriptorium",
-  "version": "2.3.4",
+  "version": "2.3.5",
   "packageManager": "pnpm@11.19.0",
   "author": "Eduba Scriptorium",
   "private": true,

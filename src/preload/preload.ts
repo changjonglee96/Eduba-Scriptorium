@@ -89,7 +89,8 @@ const api: AncientSourcesApi = {
   },
   cancelCodex: operationId => ipcRenderer.invoke('codex:cancel',operationId),
   onCloseShortcut: handler => { const listener=(_event:unknown,requestId:number)=>ipcRenderer.send('shortcut:close-window-result',requestId,handler()); ipcRenderer.on('shortcut:close-window',listener); return ()=>{ipcRenderer.removeListener('shortcut:close-window',listener)} },
-  getAppVersion: () => ipcRenderer.invoke('app:version')
+  getAppVersion: () => ipcRenderer.invoke('app:version'),
+  ...(process.platform==='darwin'?{checkForUpdates:()=>ipcRenderer.invoke('app:check-for-updates')}:{} )
 }
 
 contextBridge.exposeInMainWorld('ancientSources', api)
