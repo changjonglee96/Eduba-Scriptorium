@@ -14,7 +14,7 @@ Database can be downloaded from [Google Drive](https://drive.google.com/drive/fo
 
 1. Open [GitHub Releases](https://github.com/changjonglee96/Eduba-Scriptorium/releases/latest). Under **Assets**, download the macOS **DMG**. The accompanying **SHA-256** file lets you verify the download.
 2. If Eduba Scriptorium is running, quit it with **Command–Q**. Open the DMG in Finder, then drag **Eduba Scriptorium.app** into **Applications**. If Finder asks about an existing copy, choose **Replace**. Eject the disk image after copying.
-3. Open Eduba Scriptorium from **Applications**. The Ad-hoc build has not been notarized by Apple. If macOS blocks the first launch because it cannot verify the app or developer, confirm you downloaded the DMG from the official GitHub release and verify its checksum. Then go to **System Settings → Privacy & Security → Security → Open Anyway**, confirm the prompt, and authenticate if asked. If the button is missing, try opening the app from **Applications** again, then return to **Privacy & Security**. [Apple’s instructions](https://support.apple.com/en-us/102445)
+3. Open Eduba Scriptorium from **Applications**. The Ad-hoc build has not been notarized by Apple. macOS blocks the first launch because it cannot verify the app or developer. Then go to **System Settings → Privacy & Security → Security → Open Anyway**, confirm the prompt, and authenticate if asked.
 4. On first launch, select the folder containing the separately downloaded corpus databases as your **Research Root**. Use the database download link at the top of this README.
 
 ### Build from source
@@ -165,7 +165,7 @@ Eduba Scriptorium was developed by **Changjong Lee**. The corpora, lexicons, and
 
 1. [GitHub 최신 릴리스](https://github.com/changjonglee96/Eduba-Scriptorium/releases/latest)의 Assets에서 macOS용 DMG를 받습니다. Apple Silicon Mac용 설치 파일입니다. 함께 제공되는 SHA-256 파일로 다운로드를 검증할 수 있습니다.
 2. 앱이 실행 중이면 ⌘Q로 종료합니다. Finder에서 DMG를 열어 Eduba Scriptorium.app을 응용 프로그램 폴더로 드래그합니다. 기존 앱이 있으면 대치(Replace)를 선택합니다. 복사가 끝나면 디스크 이미지를 추출합니다.
-3. 응용 프로그램 폴더에서 Eduba Scriptorium을 실행합니다. 이 Ad-hoc 빌드는 Apple 공증을 받지 않았습니다. macOS가 개발자나 앱을 확인할 수 없다며 첫 실행을 차단하면, 공식 GitHub 릴리스에서 내려받았는지 확인하고 체크섬을 대조하세요. 그런 다음 시스템 설정 → 개인정보 보호 및 보안 → 보안 → 그래도 열기(Open Anyway)를 누르고, 확인 창에서 실행을 승인합니다. 인증을 요청하면 Mac 로그인으로 인증합니다. 버튼이 보이지 않으면 응용 프로그램 폴더에서 앱 열기를 다시 시도한 후 설정으로 돌아가세요. [Apple 지원 안내](https://support.apple.com/ko-kr/102445)
+3. 응용 프로그램 폴더에서 Eduba Scriptorium을 실행합니다. 이 Ad-hoc 빌드는 Apple 공증을 받지 않았습니다. macOS가 개발자나 앱을 확인할 수 없다며 첫 실행을 차단할 것입니다. 그런 다음 시스템 설정 → 개인정보 보호 및 보안 → 보안 → 그래도 열기(Open Anyway)를 누르고, 확인 창에서 실행을 승인합니다.
 4. 처음 사용하는 경우 이 README 위쪽 링크에서 코퍼스 DB를 별도로 내려받고, DB가 들어 있는 폴더를 앱에서 연구 폴더로 지정합니다.
 
 ### 로컬 검색
