@@ -82,6 +82,25 @@ Results show references and context alongside available lexical information. Use
 
 Browse the corpora directly and open a book, chapter, manuscript, tablet, or other document in the Reader. Use **Go to…** to jump to a reference or catalogue designation.
 
+### Jump to a passage or document
+
+Enter a reference or document identifier in **Go to…** at the top of the Reader, then press `Enter`. Bible book names and abbreviations are both accepted. Separate the chapter and verse with a colon or a space. For example, `Genesis 1:1`, `Gen 1:1`, `Gen 1 1`, `창세기 1:1`, `창 1:1`, and `창 1 1` all open Genesis 1:1.
+
+| Corpus | Examples and behavior |
+| --- | --- |
+| BHS and New Testament | Enter `Gen 1:1` or `Matt 5:3`. From either Reader, a reference to the other testament opens the corresponding corpus if it is installed. |
+| ORACC Akkadian/Sumerian | Enter a publication designation such as `EA 185` or an ORACC identifier such as `P271160`. Both identify the same document. If a designation matches several editions or projects, choose the intended entry in the Library. |
+| Ugaritic | Enter `KTU 1.2` or `1.2` to open the tablet. Enter `KTU 1.2:IV.5` to go directly to column IV, line 5. If the tablet is already open, enter `IV 5`. |
+| Other corpora | Use a manuscript siglum such as `11Q5` for DSS, a tablet designation such as `KUB 13.4` for Hittite, or a shelfmark such as `T-S 12.689` for Cairo Geniza. Use the identifier shown in the Library. |
+
+### Copy passages
+
+**Copy verse.** Right-click a verse and choose **Copy verse** to copy its displayed source text, witnesses, and translations with a reference. For a range, click the first verse, `Shift`-click the last, then right-click inside the selection and choose **Copy all verses**. Range copying groups the text by edition, omits individual verse numbers and per-verse line breaks, and adds the range reference at the end.
+
+**Copy selected editions.** Open **Copy selected editions** from the right-click menu and choose the displayed layers you want to copy. For example, you can copy the BHS Hebrew and LXX together or choose only the English translation. For a range, **By edition** keeps each text together, while **By verse** places each verse alongside its selected witnesses or translations. You can also include verse numbers or add a line break for each verse.
+
+These formatting options apply to **Copy selected editions**. In tablet and inscription Readers, select lines in the same way. Menu labels can vary by corpus.
+
 ### Compare biblical texts and look up words
 
 In **BHS**, use the Reader toggles to display the Aleppo Codex, Samaritan Pentateuch (**SP**), Dead Sea Scrolls (**DSS**), Targum (**TG**), Septuagint (**LXX**), Korean, or English alongside the base text where available. Red underlines mark differences from the BHS base text where the comparison layer provides that information. Enable **LXX** and click a word to inspect linked Hebrew and Greek readings where word-level alignment is available.
@@ -197,6 +216,31 @@ Meaning에서 `king`처럼 영어 뜻풀이를 입력하면 이에 연결된 히
 ### Library
 
 코퍼스 목록을 탐색해 책, 장, 사본, 점토판 등 원하는 문헌을 리더에서 직접 엽니다. Go to…에서 구절이나 문헌 번호를 입력해 이동할 수 있습니다.
+
+#### 빠른 이동
+
+Reader 상단의 빠른 이동에 장절이나 문헌 번호를 입력하고 `Enter`를 누르면 해당 위치가 열립니다. 성경 책 이름은 전체 이름과 약칭 모두 사용할 수 있고, 장과 절 사이는 콜론이나 공백으로 구분할 수 있습니다. 예를 들어 `창세기 1:1`, `창 1:1`, `창 1 1`, `Genesis 1:1`, `Gen 1 1`은 모두 창세기 1장 1절로 이동합니다.
+
+| 코퍼스 | 입력 예시와 동작 |
+| --- | --- |
+| BHS·신약 | `창 1:1`이나 `마 5:3`처럼 책과 장절을 입력합니다. BHS 또는 신약 Reader에서 다른 성경의 장절을 입력하면, 해당 코퍼스가 설치되어 있을 때 그 Reader로 이동합니다. |
+| ORACC 아카드어·수메르어 | `EA 185` 같은 출판 문헌명이나 `P271160` 같은 ORACC 식별자를 입력합니다. 두 예시는 같은 문헌을 가리킵니다. 문헌명이 여러 판본이나 프로젝트에 해당하면 Library에서 원하는 항목을 선택하세요. |
+| 우가릿어 | `KTU 1.2` 또는 `1.2`로 토판을 엽니다. `KTU 1.2:IV.5`를 입력하면 그 토판의 IV열 5행으로 이동합니다. 이미 같은 토판을 읽고 있다면 `IV 5`만 입력해도 됩니다. |
+| 기타 코퍼스 | 사해사본은 `11Q5` 같은 사본 번호, 히타이트어는 `KUB 13.4` 같은 토판 번호, 카이로 게니자는 `T-S 12.689` 같은 소장 번호를 사용합니다. Library에 표시된 문헌 번호를 입력하세요. |
+
+#### 구절 복사
+
+일반 구절 복사. 구절을 오른쪽 클릭하고 절 복사를 선택하면 해당 절에 현재 표시된 원문, 사본, 번역을 출전과 함께 복사합니다. 여러 절을 복사하려면 첫 절을 클릭하고 `Shift`를 누른 채 마지막 절을 클릭하세요. 선택 범위 안에서 오른쪽 클릭한 뒤 절 전체 복사를 고르면 됩니다. 범위 복사는 같은 본문끼리 묶고, 개별 절 번호나 절마다 줄바꿈을 추가하지 않습니다. 복사한 범위의 출전은 끝에 붙습니다.
+
+구절 선택 복사. 오른쪽 클릭 메뉴에서 구절 선택 복사를 열고 필요한 본문만 고릅니다. 예를 들어 BHS 히브리어와 LXX를 함께 복사하거나, 영어 번역만 복사할 수 있습니다. 목록에는 해당 구절이나 범위에서 현재 표시된 본문이 나옵니다.
+
+여러 절을 선택했을 때는 다음 서식도 지정할 수 있습니다.
+
+- 본문별 묶기 · BHS 1–3절을 먼저 이어서 복사한 뒤, 선택한 LXX나 번역의 1–3절을 따로 묶습니다.
+- 구절별 묶기 · 1절의 원문과 번역을 함께 두고, 이어서 2절의 원문과 번역을 배치합니다.
+- 절 번호 포함 · 구절마다 줄바꿈 · 각 절에 번호를 붙이거나, 절이 바뀔 때 새 줄에서 시작할 수 있습니다.
+
+이 서식은 구절 선택 복사에만 적용됩니다. 점토판이나 비문에서는 절 대신 행을 선택하며, 복사 메뉴의 이름은 코퍼스에 따라 달라질 수 있습니다.
 
 #### 성경 본문 대조와 사전
 
