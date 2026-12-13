@@ -7,5 +7,5 @@ module.exports={
   forceCodeSigning:true,
   mac:{...pkg.build.mac,...signingConfiguration()},
   directories:{...(pkg.build.directories??{}),...(output?{output}:{})},
-  dmg:{...pkg.build.dmg,sign:mode()==='developer-id',title:`Eduba Scriptorium ${pkg.version}${mode()==='adhoc'?' Ad-hoc':''}`,artifactName:`Eduba Scriptorium ${pkg.version}${mode()==='adhoc'?' Ad-hoc':''}.dmg`}
+  dmg:{...pkg.build.dmg,sign:mode()==='developer-id',title:`Eduba Scriptorium ${pkg.version}`,artifactName:`Eduba Scriptorium ${pkg.version}.dmg`}
 }

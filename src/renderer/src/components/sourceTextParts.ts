@@ -7,7 +7,23 @@ const alignmentFold=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'')
 // Characters repeat across a chapter: fold each distinct one once.
 const foldedCharacters=new Map<string,string>()
 const foldCharacter=(character:string)=>{let folded=foldedCharacters.get(character);if(folded===undefined){folded=alignmentFold(character);foldedCharacters.set(character,folded)}return folded}
-const alignmentProjection=(value:string)=>{let folded='';const starts:number[]=[],ends:number[]=[];for(let offset=0;offset<value.length;){const character=String.fromCodePoint(value.codePointAt(offset)!),end=offset+character.length,normalized=foldCharacter(character);for(const unit of normalized){folded+=unit;starts.push(offset);ends.push(end)}offset=end}return{folded,starts,ends}}
+const alignmentProjection = (value: string) => {
+  let folded = ''
+  const starts: number[] = [], ends: number[] = []
+  for (let offset = 0; offset < value.length;) {
+    const character = String.fromCodePoint(value.codePointAt(offset)!)
+    const end = offset + character.length
+    const normalized = foldCharacter(character)
+    folded += normalized
+    // indexOf and slice count UTF-16 units, including both halves of a cuneiform sign.
+    for (let i = 0; i < normalized.length; i++) {
+      starts.push(offset)
+      ends.push(end)
+    }
+    offset = end
+  }
+  return {folded, starts, ends}
+}
 // Readers re-render on every selection or toggle: the alignment of a unit's text and tokens is computed once.
 const aligned=new WeakMap<ContextToken[],Map<string,SourceTextPart[]>>()
 export const sourceTextParts=(text:string,tokens:ContextToken[]):SourceTextPart[]=>{
@@ -16,9 +32,9 @@ export const sourceTextParts=(text:string,tokens:ContextToken[]):SourceTextPart[
   return parts
 }
 const alignParts=(text:string,tokens:ContextToken[]):SourceTextPart[]=>{
+  if (!tokens.length) return [{text}]
   const parts:SourceTextPart[]=[],ordered=[...tokens].filter(token=>token.surface).sort((a,b)=>a.position-b.position),projection=alignmentProjection(text)
   type Match={token:ContextToken;start:number;end:number};type State={cursor:number;matches:Match[]}
-  let states:State[]=[{cursor:0,matches:[]}]
   const candidates=ordered.map(token=>{
     const found:Array<{start:number;end:number}>=[]
     // Consume marked source surfaces intact so the apparatus can resolve both brackets.
@@ -27,11 +43,43 @@ const alignParts=(text:string,tokens:ContextToken[]):SourceTextPart[]=>{
     for(let at=projection.folded.indexOf(needle);at>=0;at=projection.folded.indexOf(needle,at+1)){let start=projection.starts[at],end=projection.ends[at+needle.length-1];while(end<text.length&&alignmentIgnored.test(text[end]))end++;found.push({start,end})}
     return found
   })
-  for(let tokenIndex=0;tokenIndex<ordered.length;tokenIndex++){
-    const next:State[]=[];for(const state of states){next.push(state);for(const candidate of candidates[tokenIndex])if(candidate.start>=state.cursor)next.push({cursor:candidate.end,matches:[...state.matches,{token:ordered[tokenIndex],...candidate}]})}
-    next.sort((a,b)=>a.cursor-b.cursor||b.matches.length-a.matches.length);states=[];let best=-1;for(const state of next)if(state.matches.length>best){states.push(state);best=state.matches.length}
+  // Earliest non-overlapping matches are optimal when every token fits.
+  // A missing token requires the partial alignment below.
+  const selected: Match[] = []
+  let cursor = 0
+  for (const [index, token] of ordered.entries()) {
+    const candidate = candidates[index].find(item => item.start >= cursor)
+    if (!candidate) break
+    selected.push({token, ...candidate})
+    cursor = candidate.end
   }
-  const selected=states.sort((a,b)=>b.matches.length-a.matches.length||a.cursor-b.cursor)[0]?.matches??[];let cursor=0
+  if (selected.length !== ordered.length) {
+    let states: State[] = [{cursor: 0, matches: []}]
+    for (const [index, token] of ordered.entries()) {
+      const next: State[] = []
+      let position = 0
+      const options = candidates[index]
+      for (const state of states) {
+        next.push(state)
+        // States and options are ordered. Later matches of the same token
+        // leave less room for subsequent tokens at the same score.
+        while (position < options.length && options[position].start < state.cursor) position++
+        const candidate = options[position]
+        if (candidate) next.push({cursor: candidate.end, matches: [...state.matches, {token, ...candidate}]})
+      }
+      next.sort((a,b) => a.cursor - b.cursor || b.matches.length - a.matches.length)
+      states = []
+      let best = -1
+      for (const state of next) {
+        if (state.matches.length <= best) continue
+        states.push(state)
+        best = state.matches.length
+      }
+    }
+    selected.length = 0
+    for (const match of states[states.length - 1].matches) selected.push(match)
+  }
+  cursor = 0
   for(const match of selected){if(match.start>cursor)parts.push({text:text.slice(cursor,match.start)});parts.push({text:text.slice(match.start,match.end),token:match.token});cursor=match.end}
   if(cursor<text.length)parts.push({text:text.slice(cursor)});return parts.length?parts:[{text}]
 }

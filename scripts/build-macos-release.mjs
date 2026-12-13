@@ -30,9 +30,8 @@ const auditDirectory = fs.mkdtempSync(path.join(auditRoot, `macos-signing-${pkg.
 const stage = path.join(auditDirectory, 'build')
 env.EDUBA_RELEASE_OUTPUT = stage
 env.EDUBA_SIGNING_AUDIT_DIR = auditDirectory
-const suffix = signingMode === 'adhoc' ? ' Ad-hoc' : ''
-const name = `Eduba Scriptorium ${pkg.version}${suffix}.dmg`
-const finalDirectory = path.resolve(option('--output', path.join(root, `Eduba ${pkg.version}${signingMode === 'adhoc' ? ' Ad-hoc' : ' Release'}`)))
+const name = `Eduba Scriptorium ${pkg.version}.dmg`
+const finalDirectory = path.resolve(option('--output', path.join(root, `Eduba ${pkg.version}`)))
 const finalFile = path.join(finalDirectory, name)
 const reportFile = path.join(auditDirectory, 'final-verification.json')
 console.log(`Signing mode: ${signingMode}. Audit directory: ${auditDirectory}`)

@@ -75,10 +75,24 @@ export function AnnotationCollection({language,onOpen,onBack,corpusId,initialFil
   }
   useEffect(()=>{
     if(typeof window.ancientSources?.listAllAnnotations!=='function'){setItems([]);return}
-    let alive=true
-    const load=()=>void window.ancientSources.listAllAnnotations().then(list=>{if(alive){setItems(list);setError('')}},reason=>{if(alive)setError(String(reason))})
-    load();window.addEventListener('ancient-sources:annotations-changed',load)
-    return()=>{alive=false;window.removeEventListener('ancient-sources:annotations-changed',load)}
+    let generation = 0
+    const load = async () => {
+      const request = ++generation
+      try {
+        const list = await window.ancientSources.listAllAnnotations()
+        if (request !== generation) return
+        setItems(list)
+        setError('')
+      } catch (reason) {
+        if (request === generation) setError(String(reason))
+      }
+    }
+    void load()
+    window.addEventListener('ancient-sources:annotations-changed', load)
+    return () => {
+      generation++
+      window.removeEventListener('ancient-sources:annotations-changed', load)
+    }
   },[])
   const groups=useMemo(()=>{
     const needle=query.trim().toLowerCase()
@@ -93,7 +107,7 @@ export function AnnotationCollection({language,onOpen,onBack,corpusId,initialFil
   const remove=async(item:UserAnnotation)=>{
     if(armed!==itemKey(item)){setArmed(itemKey(item));return}
     setArmed(null)
-    try{await window.ancientSources.saveAnnotation({corpusId:item.corpusId,targetType:item.targetType,targetKey:item.targetKey,...(item.range?{range:item.range}:{})},false,'');setItems(current=>current?.filter(other=>itemKey(other)!==itemKey(item))??current);window.dispatchEvent(new CustomEvent('ancient-sources:annotations-changed'))}catch(reason){setError(String(reason))}
+    try{await window.ancientSources.saveAnnotation({corpusId:item.corpusId,targetType:item.targetType,targetKey:item.targetKey,...(item.range?{range:item.range}:{})},false,'');setItems(current=>current?.filter(other=>itemKey(other)!==itemKey(item))??current);window.dispatchEvent(new CustomEvent('ancient-sources:annotations-changed', {detail: item.corpusId}))}catch(reason){setError(String(reason))}
   }
   const open=(event:MouseEvent,item:UserAnnotation)=>{if(item.context)onOpen(item.context.location,event.metaKey||event.ctrlKey)}
   const parallelLabel=(endpoint:UserParallelRecord['source'])=>{

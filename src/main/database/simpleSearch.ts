@@ -285,7 +285,14 @@ function buildNewCorpusSearch(corpusId:'mishnah'|'targum'|'sp'|'syriac',conditio
     // only the Sefaria form predicate in exactly the same way as that index.
     const tokenWhere=[...active.map(condition=>hit(['general','surface','normalizedSurface'].includes(condition.field)&&/[\u05D0-\u05EA]/u.test(condition.value)?{...condition,value:hebrewSearchKey(condition.value).replace(/^[^א-ת]+|[^א-ת]+$/gu,'')}:condition,params,tokenColumn)),...(bookScope?['u.canonical_name = ?']:[])].join(' AND ')
     if(bookScope)params.push(bookScope)
-    const from=`(SELECT w.id,d.name AS document,v.book,v.chapter,v.verse,w.word_position,w.surface,w.search_form,w.lemma,w.lemma_utf8,w.gloss,w.part_of_speech,w.morphology_json,w.root,w.verbal_stem,w.verbal_form,w.person,w.gender,w.grammatical_number,w.state,w.language FROM words w CROSS JOIN documents d ON d.id=w.document_id LEFT JOIN verses v ON v.id=w.verse_id WHERE ${wordWhere} UNION ALL SELECT 'sefaria-token:'||t.id,u.title||' · '||u.version_title,u.canonical_name,u.chapter,u.unit_number,t.position,t.surface,t.normalized,${tokenLemma},${tokenLemma},${tokenGloss},${tokenPos},${tokenMorph},${tokenRoot},NULL,NULL,NULL,NULL,NULL,NULL,'arc' FROM sefaria_search_tokens t CROSS JOIN sefaria_reading_units u ON u.id=t.unit_id ${useDetails?'LEFT JOIN sefaria_word_details a ON a.token_id=t.id':''} WHERE ${tokenWhere})`
+    // A grammatical feature requires an analysis. Filter it before looking up
+    // token and verse metadata, while keeping indexed surface searches token-first.
+    const grammarOnly = useDetails && !bookScope && active.length === 1 &&
+      active[0].field === 'morphology' && targumMorphologyMatches(active[0].value, active[0].operator).length > 0
+    const tokenSource = grammarOnly
+      ? 'sefaria_word_details a CROSS JOIN sefaria_search_tokens t ON t.id=a.token_id CROSS JOIN sefaria_reading_units u ON u.id=t.unit_id'
+      : `sefaria_search_tokens t CROSS JOIN sefaria_reading_units u ON u.id=t.unit_id ${useDetails?'LEFT JOIN sefaria_word_details a ON a.token_id=t.id':''}`
+    const from=`(SELECT w.id,d.name AS document,v.book,v.chapter,v.verse,w.word_position,w.surface,w.search_form,w.lemma,w.lemma_utf8,w.gloss,w.part_of_speech,w.morphology_json,w.root,w.verbal_stem,w.verbal_form,w.person,w.gender,w.grammatical_number,w.state,w.language FROM words w CROSS JOIN documents d ON d.id=w.document_id LEFT JOIN verses v ON v.id=w.verse_id WHERE ${wordWhere} UNION ALL SELECT 'sefaria-token:'||t.id,u.title||' · '||u.version_title,u.canonical_name,u.chapter,u.unit_number,t.position,t.surface,t.normalized,${tokenLemma},${tokenLemma},${tokenGloss},${tokenPos},${tokenMorph},${tokenRoot},NULL,NULL,NULL,NULL,NULL,NULL,'arc' FROM ${tokenSource} WHERE ${tokenWhere})`
     return {relation,fieldMap:aliases,dataSql:`SELECT ${columns} FROM ${from} ORDER BY word_id LIMIT ? OFFSET ?`,countSql:`SELECT COUNT(*) total FROM ${from}`,params,dataParams:[...params,pageSize,offset],description}
   }
   const where=[...active.map(condition=>hit(condition)),...(bookScope&&!isMishnah?['book = ?']:[])].join(' AND ')

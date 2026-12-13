@@ -1,3 +1,4 @@
+import {readPreference} from '../preferences'
 import { useEffect, useRef } from 'react'
 export const LIBRARY_FONT_SCALES=[80,90,100,110,125,150] as const
 export type LibraryFontScale=(typeof LIBRARY_FONT_SCALES)[number]
@@ -6,7 +7,7 @@ export const stepLibraryFontScale=(value:unknown,direction:-1|1):LibraryFontScal
   const current=normalizeLibraryFontScale(value),index=LIBRARY_FONT_SCALES.indexOf(current)
   return LIBRARY_FONT_SCALES[Math.min(LIBRARY_FONT_SCALES.length-1,Math.max(0,index+direction))]
 }
-export const loadLibraryFontScale=():LibraryFontScale=>normalizeLibraryFontScale(localStorage.getItem('ancient-corpus-library-library-font-scale'))
+export const loadLibraryFontScale=():LibraryFontScale=>normalizeLibraryFontScale(readPreference('ancient-corpus-library-library-font-scale'))
 export const LIBRARY_READING_WIDTH_MIN=420
 export const LIBRARY_READING_WIDTH_MAX=1280
 export const LIBRARY_READING_WIDTH_DEFAULT=860
@@ -19,7 +20,7 @@ export const libraryReadingWidthFromPointer=(clientX:number,trackLeft:number,tra
   const ratio=Math.min(1,Math.max(0,(clientX-trackLeft)/trackWidth))
   return normalizeLibraryReadingWidth(LIBRARY_READING_WIDTH_MAX-ratio*(LIBRARY_READING_WIDTH_MAX-LIBRARY_READING_WIDTH_MIN))
 }
-export const loadLibraryReadingWidth=()=>normalizeLibraryReadingWidth(localStorage.getItem('ancient-corpus-library-library-reading-width'))
+export const loadLibraryReadingWidth=()=>normalizeLibraryReadingWidth(readPreference('ancient-corpus-library-library-reading-width'))
 
 
 export function LibraryFontControl({scale,onChange}:{scale?:LibraryFontScale;onChange?:(value:LibraryFontScale)=>void}){
