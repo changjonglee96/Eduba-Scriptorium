@@ -279,3 +279,8 @@ BHS 리더에서 자료가 있는 곳은 알레포 사본, 사마리아 오경(S
 Mac 앱 연동을 사용하려면 macOS용 ChatGPT를 설치해 ChatGPT 계정으로 로그인한 뒤, Eduba에서 Codex → ChatGPT 앱 선택…을 누르세요. ChatGPT 앱 안에서 Codex 실행 파일을 찾지 못하면 설치 안내에 나온 별도 공식 Codex CLI를 선택할 수 있습니다.
 
 단어의 빈도나 분포를 집계하고, 여러 코퍼스에서 나타나는 패턴을 조사할 수 있습니다. 연구 도구는 웹 검색과 외부 네트워크 접근을 끈 상태에서 지정한 연구 폴더의 SQLite DB를 읽기 전용으로 조회합니다. Codex 서비스 연결 자체에는 인터넷이 필요합니다. 결과에 표시되는 조사 방법과 쿼리 근거를 통해 집계 과정을 확인할 수 있습니다.
+
+## 자매 프로그램 · Related projects
+
+- [Eduba Ebook Reader](https://github.com/changjonglee96/eduba-ebook-reader) — A macOS reader for EPUB, PDF, MOBI, Markdown and plain text · macOS 전자책 리더
+- [Eduba Note](https://github.com/changjonglee96/eduba-note-Obsidian-Theme) — Obsidian theme for reading and academic writing · 독서와 연구를 위한 Obsidian 테마
