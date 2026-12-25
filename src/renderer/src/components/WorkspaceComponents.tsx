@@ -59,7 +59,7 @@ import { missingMeaningTooltip, presentResearchResult, type ResearchRow } from '
 import { buildSearchExport } from '../../../shared/exportFormatters'
 import { LibraryFontControl,LibraryReadingWidthSlider,LIBRARY_READING_WIDTH_DEFAULT,normalizeLibraryFontScale,normalizeLibraryReadingWidth,type LibraryFontScale } from './LibraryControls'
 import { formatBdbArticleHtml } from './bdbPresentation'
-import { LxxProfilePanel, LxxReverseProfilePanel } from './LxxProfiles'
+import { LxxProfilePanel } from './LxxProfiles'
 import { insertAtSelection, SpecialCharacterPalette } from './SpecialCharacterPalette'
 import { annotationId,documentTarget,isDocumentTarget,passageTarget,rangeTarget,tokenTarget,HIGHLIGHT_STYLES,isPassageBookmark,type AnnotationContext,type AnnotationTarget,type HighlightStyle,type UserAnnotation } from '../../../shared/annotations'
 import { annotationRangeIndex,annotationDomRanges,rangeAnnotationAtPoint,selectedAnnotationRange } from './annotationRanges'
@@ -148,7 +148,18 @@ export function ResultTable({ result, corpusId, language='en', searchTerms=[],se
     ? (typeof selectedRow?.raw.lemma === 'string' && selectedRow.raw.lemma) ||
       (greekLemmas.length === 1 ? greekLemmas[0] : searchField === 'lemma' && greekLemmas.length === 0 ? searchTerms[0] : undefined)
     : undefined
-  return <>{searchInterpretation==='lxx-hebrew-lemma'&&searchTerms[0]&&<LxxProfilePanel lemma={searchTerms[0]}/>} {reverseLemma&&<LxxReverseProfilePanel key={reverseLemma} lemma={reverseLemma} language={language} onOpenDocument={onOpenDocument} onOpenInSplit={onOpenInSplit}/>}<div className="table-wrap"><table className={corpusId?'research-results':'raw-results'}><thead><tr>{columns.map(c => <th className={`column-${c.role}`} data-role={c.role} key={c.key} onClick={() => setSort(s => ({ column: c.key, asc: s?.column === c.key ? !s.asc : true }))}>{c.label}{sort?.column === c.key ? (sort.asc ? ' ↑' : ' ↓') : ''}</th>)}<th className="row-actions" /></tr></thead><tbody>{rows.map((row,i) => <tr key={i} onClick={()=>setSelectedRow(row)}>{columns.map(c => <td className={`column-${c.role}`} data-role={c.role} key={c.key} title={c.role==='meaning'&&row.values[c.key]==='—'?missingMeaningTooltip:String(row.values[c.key]??'')}>{c.role==='morphology'?<MorphologyText value={row.values[c.key]}/>:c.role==='script'?<ScriptCell row={row} corpusId={corpusId} language={language}/>:c.role==='meaning'&&(corpusId==='dss'||corpusId==='dss_extrabiblical')?<DssMeaning text={String(row.values[c.key]??'')} renderText={text=><HighlightedText value={text} terms={searchTerms}/>}/>:c.role==='word'||c.role==='lemma'||c.role==='meaning'?<HighlightedText value={row.values[c.key]} terms={searchTerms}/>:String(row.values[c.key]??'')}</td>)}<td className="row-actions"><button className="icon-button" onClick={event => {event.stopPropagation();void copyRow(row)}}>Copy row</button></td></tr>)}</tbody></table></div>{pagination}{selectedRow&&<aside className="row-detail"><header><h4>{selectedRow.raw.result_unit==='lexical_entry'?'Lexical entry details':corpusId?'Word details':'Row details'}</h4><button onClick={()=>setSelectedRow(null)}>Close</button></header>{selectedRow.details.lexical.length?<section><h5>Lexical Information</h5>{selectedRow.details.lexical.map(item=><div key={item.key}><strong>{item.label}</strong>{item.key==='morphology'?<MorphologyText value={item.value}/>:<DetailValue value={item.value} markdown={(corpusId==='dss'||corpusId==='dss_extrabiblical')&&/meaning|gloss|definition/.test(item.key)}/>}</div>)}</section>:null}{selectedRow.raw.context?<ContextPanel language={language} context={selectedRow.raw.context as CorpusContext} onOpenDocument={onOpenDocument} onOpenInSplit={onOpenInSplit}/>:selectedRow.raw.result_unit==='lexical_entry'?<p className="muted">Lexical entry only. Open Document is available after selecting a specific textual occurrence.</p>:null}{selectedRow.raw.occurrences_detail?<details className="occurrence-detail"><summary>Show occurrences</summary><DetailValue value={selectedRow.raw.occurrences_detail}/></details>:null}<TechnicalMetadata key={`${result.queryId}:${selectionResetKey}:${String(selectedRow.raw.word_id??selectedRow.raw.id??selectedRow.values.word)}`} items={selectedRow.details.technical} initiallyOpen={!corpusId} markdown={corpusId==='dss'||corpusId==='dss_extrabiblical'}/></aside>}</>
+  const term = searchTerms[0]?.trim()
+  const forward = corpusId === 'lxx' ? !!searchInterpretation :
+    corpusId === 'bhs' && !!term && /[א-ת]/u.test(term) && ['general','lemma','surface'].includes(searchField ?? 'general')
+  const surface = searchInterpretation === 'lxx-hebrew-form' || (corpusId === 'bhs' && searchField === 'surface')
+  const bhsLemmas = new Set(sourceRows.map(row=>row.raw.lexeme).filter((value):value is string=>typeof value==='string'))
+  const selectedLemma = selectedRow?.raw.lexeme
+  const generalBhs = corpusId === 'bhs' && forward && searchField === 'general'
+  const profileTerm = generalBhs && typeof selectedLemma==='string' ? selectedLemma
+    : generalBhs && bhsLemmas.size===1 ? [...bhsLemmas][0] : forward ? term : reverseLemma
+  return <>{profileTerm && <LxxProfilePanel key={JSON.stringify([profileTerm,forward,surface])}
+    lemma={profileTerm} forward={forward} surface={surface} language={language}
+    onOpenDocument={onOpenDocument} onOpenInSplit={onOpenInSplit}/>}<div className="table-wrap"><table className={corpusId?'research-results':'raw-results'}><thead><tr>{columns.map(c => <th className={`column-${c.role}`} data-role={c.role} key={c.key} onClick={() => setSort(s => ({ column: c.key, asc: s?.column === c.key ? !s.asc : true }))}>{c.label}{sort?.column === c.key ? (sort.asc ? ' ↑' : ' ↓') : ''}</th>)}<th className="row-actions" /></tr></thead><tbody>{rows.map((row,i) => <tr key={i} onClick={()=>setSelectedRow(row)}>{columns.map(c => <td className={`column-${c.role}`} data-role={c.role} key={c.key} title={c.role==='meaning'&&row.values[c.key]==='—'?missingMeaningTooltip:String(row.values[c.key]??'')}>{c.role==='morphology'?<MorphologyText value={row.values[c.key]}/>:c.role==='script'?<ScriptCell row={row} corpusId={corpusId} language={language}/>:c.role==='meaning'&&(corpusId==='dss'||corpusId==='dss_extrabiblical')?<DssMeaning text={String(row.values[c.key]??'')} renderText={text=><HighlightedText value={text} terms={searchTerms}/>}/>:c.role==='word'||c.role==='lemma'||c.role==='meaning'?<HighlightedText value={row.values[c.key]} terms={searchTerms}/>:String(row.values[c.key]??'')}</td>)}<td className="row-actions"><button className="icon-button" onClick={event => {event.stopPropagation();void copyRow(row)}}>Copy row</button></td></tr>)}</tbody></table></div>{pagination}{selectedRow&&<aside className="row-detail"><header><h4>{selectedRow.raw.result_unit==='lexical_entry'?'Lexical entry details':corpusId?'Word details':'Row details'}</h4><button onClick={()=>setSelectedRow(null)}>Close</button></header>{selectedRow.details.lexical.length?<section><h5>Lexical Information</h5>{selectedRow.details.lexical.map(item=><div key={item.key}><strong>{item.label}</strong>{item.key==='morphology'?<MorphologyText value={item.value}/>:<DetailValue value={item.value} markdown={(corpusId==='dss'||corpusId==='dss_extrabiblical')&&/meaning|gloss|definition/.test(item.key)}/>}</div>)}</section>:null}{selectedRow.raw.context?<ContextPanel language={language} context={selectedRow.raw.context as CorpusContext} onOpenDocument={onOpenDocument} onOpenInSplit={onOpenInSplit}/>:selectedRow.raw.result_unit==='lexical_entry'?<p className="muted">Lexical entry only. Open Document is available after selecting a specific textual occurrence.</p>:null}{selectedRow.raw.occurrences_detail?<details className="occurrence-detail"><summary>Show occurrences</summary><DetailValue value={selectedRow.raw.occurrences_detail}/></details>:null}<TechnicalMetadata key={`${result.queryId}:${selectionResetKey}:${String(selectedRow.raw.word_id??selectedRow.raw.id??selectedRow.values.word)}`} items={selectedRow.details.technical} initiallyOpen={!corpusId} markdown={corpusId==='dss'||corpusId==='dss_extrabiblical'}/></aside>}</>
 }
 
 const FIELD_LABELS: Record<string,string> = { lemma:'Lemma',root:'Root',meaning:'Meaning',normalizedSurface:'Normalized Surface',fullText:'Full Text',reference:'Reference',morphology:'Morphology',lemma_normalized:'Normalized lemma',document_occurrence_id:'Corpus document occurrence',word_id:'Word',annotation_source_id:'Annotation source',verbal_stem:'Verbal stem',morphology_layer:'Morphology layer',surface:'Surface form',book:'Book',chapter:'Chapter',verse:'Verse' }
@@ -836,9 +847,19 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
   const translationCorpus=data.corpusId==='bhs'||data.corpusId==='nt'?data.corpusId:null
   const effectiveVisibility=translationVisibility??localTranslationVisibility
   const showExternalTranslation=automaticAkkadianTranslation||(externalTranslationVisible??localExternalTranslationVisible)
-  const showCatssLxx=catssLxxVisible??localCatssLxxVisible
+  const [openedWithLxx,setOpenedWithLxx] = useState<DocumentReaderData>()
+  const showCatssLxx = openedWithLxx === data || (catssLxxVisible ?? localCatssLxxVisible)
   useEffect(()=>{
-    if(data.corpusId==='bhs'&&!showCatssLxx)setSelectedCatssToken(null)
+    if (data.corpusId !== 'bhs' || !data.location.correspondingGreek) return
+    const target = data.location.correspondingGreek.tokenId
+    const match = data.units.flatMap(unit=>unit.catssLxxTokens ?? []).find(token=>token.canonicalWordId === Number(target))
+    if (!match) return
+    setOpenedWithLxx(data)
+    setSelectedCatssToken(match)
+    setSelectedAlignmentGroupIds([match.alignmentGroupId])
+  },[data])
+  useEffect(()=>{
+    if(data.corpusId==='bhs'&&!showCatssLxx&&!data.location.correspondingGreek)setSelectedCatssToken(null)
   },[data.corpusId,showCatssLxx])
   const selectedExternalOccurrence=data.externalTranslations?.occurrences.find(item=>item.occurrenceId===externalOccurrenceId)??(automaticAkkadianTranslation?defaultExternalOccurrence:undefined)
   const effectiveExternalOccurrenceId=selectedExternalOccurrence?.occurrenceId
@@ -934,8 +955,13 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
   const setShowCatssLxx = (update: (value: boolean) => boolean) => {
     captureReadingAnchor()
     const next = update(showCatssLxx)
+    if (openedWithLxx === data) {
+      setOpenedWithLxx(undefined)
+      if (!next) setSelectedCatssToken(null)
+      if (next === (catssLxxVisible ?? localCatssLxxVisible)) return
+    }
     if (onCatssLxxVisibleChange) onCatssLxxVisibleChange(next)
-    else if (next !== showCatssLxx) toggleLocalCatss()
+    else if (next !== localCatssLxxVisible) toggleLocalCatss()
   }
   const navigationUnit=['bhs','lxx','nt'].includes(data.corpusId)?(language==='ko'?'장':'Chapter'):data.corpusId==='ugaritic'?(language==='ko'?'문헌':'Tablet'):(language==='ko'?'문헌':'Document')
   const biblicalReader=['bhs','aleppo','lxx','nt','sp','targum','syriac'].includes(data.corpusId)
@@ -1231,7 +1257,18 @@ export function Library({researchRoot='',activeReader=true,catalogView='book',on
   const navigate=async(location:DocumentLocation,remember=false)=>{
     const id=begin(),previous=reader
     try{
-      prefetchRelationsForLocation(location);const found=await window.ancientSources.openDocument({corpusId:location.corpusId,location})
+      prefetchRelationsForLocation(location)
+      let found = await window.ancientSources.openDocument({corpusId:location.corpusId,location})
+      const greek = location.correspondingGreek
+      if (greek && id === navigationRequest.current) {
+        const available = found.units.some(unit=>unit.catssLxxTokens?.some(token=>token.canonicalWordId === Number(greek.tokenId)))
+        if (available) {
+          found = {...found,location:{...found.location,correspondingGreek:greek}}
+        } else {
+          location = greek
+          found = await window.ancientSources.openDocument({corpusId:'lxx',location})
+        }
+      }
       if(id!==navigationRequest.current||!found.units.length)return false
       if(remember)rememberDocument(researchRoot,found)
       if(previous){const pane=paneScroll();if(pane)readerScroll.current.set(previous,pane.scrollTop);setReaderBackStack(items=>[...items,previous]);setReaderForwardStack([])}

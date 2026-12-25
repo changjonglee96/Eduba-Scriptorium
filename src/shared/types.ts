@@ -73,6 +73,7 @@ export interface ParallelTranslations { KRV?:string; WEB?:string; alignment?:Par
 export interface DocumentLocation {
   /** One-shot Search entry presentation; never part of passage/token identity. */
   selectToken?:boolean
+  correspondingGreek?:DocumentLocation
   /** Optional Library shelfmark/name-prefix folder; never part of relation identity. */
   collectionCatalogView?:'genre'
   collectionSource?:import('./collectionCatalog').CollectionCatalogSource
@@ -185,7 +186,7 @@ export interface OraccInventory {
 export interface SimpleSearchRequest { corpusIds: CorpusId[]; conditions: SearchCondition[]; page: number; pageSize: number; mode?: 'general'|'strict'; maxPreview?: number; corpusOptions?: Partial<CorpusOptions>; bookScopes?:Partial<Record<CorpusId,string>>; exactHebrewForm?:boolean; hittite?: { morphologySource?: HittiteMorphologySource; language?: string|'all' } }
 export interface SearchBook { id:string; label:string; scope?:string }
 export type { AnnotationTarget,UserAnnotation } from './annotations'
-export interface LxxProfileFilters { book?: string; edition?: string; correspondenceLemma?: string }
+export interface LxxProfileFilters { surface?: boolean; book?: string; edition?: string; correspondenceLemma?: string }
 export interface LxxProfileEntry { greekLemma: string; meaning?: string; alignedBhsOccurrenceCount: number; greekOccurrenceCount: number; percentage: number; references: string[] }
 export interface LxxHebrewProfile { direction: 'hebrew-to-greek'; hebrewLemma: string; totalBhsOccurrences: number; confidentlyMappedOccurrences: number; omissionCount: number; ambiguousCount: number; unmatchedCount: number; entries: LxxProfileEntry[]; book?: string; edition?: string }
 export interface LxxGreekProfileEntry { hebrewLemma: string; alignedOccurrenceCount: number; percentage: number; references: string[] }
@@ -318,7 +319,6 @@ export interface AncientSourcesApi {
   listAllAnnotations():Promise<import('./annotations').UserAnnotation[]>
   setAnnotationContext(target:import('./annotations').AnnotationTarget,context:import('./annotations').AnnotationContext):Promise<boolean>
   getLxxHebrewProfile(lemma: string, filters?: LxxProfileFilters): Promise<LxxHebrewProfile>
-  getLxxProfileOptions(): Promise<Array<{book:string;edition:string}>>
   getLxxHebrewOccurrences(lemma: string, filters?: LxxProfileFilters, page?: number, pageSize?: number): Promise<{ rows: LxxCorrespondenceOccurrence[]; total: number }>
   getLxxGreekProfile(lemma: string, filters?: LxxProfileFilters): Promise<LxxGreekProfile>
   getLxxGreekOccurrences(lemma: string, filters?: LxxProfileFilters, page?: number, pageSize?: number): Promise<{ rows: LxxCorrespondenceOccurrence[]; total: number }>

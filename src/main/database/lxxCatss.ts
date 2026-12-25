@@ -405,19 +405,24 @@ const profileEditionFilter = (filters: LxxProfileFilters | undefined, params: un
   return ' AND ed.code=?'
 }
 
-async function bhsLemmaIds(bhsDatabasePath: string, lemma: string, filters?: LxxProfileFilters) {
-  return pagedBhsWordIds(bhsDatabasePath,'lexeme',lemma,filters?.book)
+function compatibleParts(greek: unknown, hebrew: unknown) {
+  const parts = text(greek).toLowerCase().split(/[, ]+/)
+  if (parts.includes('article') || hebrew === 'art') return parts.includes('article') && hebrew === 'art'
+  if (hebrew === 'prep') return parts.includes('prep') || parts.includes('preposition')
+  if (hebrew === 'conj') return parts.includes('conj') || parts.includes('conjunction')
+  return true
 }
 
-/** Aggregate Hebrew-lemma correspondence in the main process.  The renderer
- * receives only already-grouped profile entries, never the unbounded raw join.
- */
-export async function getLxxHebrewProfile(lxxDatabasePath: string, bhsDatabasePath: string, lemma: string, filters?: LxxProfileFilters): Promise<LxxHebrewProfile> {
+async function queryForwardProfile(lxxDatabasePath: string, bhsDatabasePath: string, lemma: string, filters?: LxxProfileFilters) {
   await requireLxxCatssDatabase(lxxDatabasePath)
-  const ids = await bhsLemmaIds(bhsDatabasePath, lemma, filters), confidentIds=new Set<string>(), ambiguousIds=new Set<string>(), omissionIds=new Set<string>()
+  const value = filters?.surface ? lemma.normalize('NFD').replace(/\p{M}/gu, '') : hebrewLemmaSearchKey(lemma)
+  const ids = await pagedBhsWordIds(bhsDatabasePath,filters?.surface ? 'surface_search' : 'lexeme',value,filters?.book)
+  const confidentIds = new Set<string>(), ambiguousIds = new Set<string>(), omissionIds = new Set<string>()
+  const occurrences: LxxCorrespondenceOccurrence[] = []
   const entries = new Map<string, { greekLemma: string; ids: Set<string>; greekCount: Set<string>; refs: Set<string>; meaning?: string }>()
-  for (let offset = 0; offset < ids.length; offset += 400) {
-    const batch = ids.slice(offset, offset + 400), params: unknown[] = [...batch], edition = profileEditionFilter(filters, params)
+  for (let offset = 0; offset < ids.length; offset += 1200) {
+    if (offset) await new Promise<void>(resolve => setImmediate(resolve))
+    const batch = ids.slice(offset, offset + 1200), params: unknown[] = [...batch], edition = profileEditionFilter(filters, params)
     const status = await runReadonlyQuery(lxxDatabasePath,{corpusId:'lxx',maxRows:5000,timeoutMs:45_000,params,sql:`SELECT bm.bhs_word_id,bm.mapping_status,MAX(COALESCE(ag.is_omission,0)) is_omission
       FROM bhs_token_mappings bm
       LEFT JOIN catss_hebrew_units hu ON hu.id=bm.catss_hebrew_unit_id
@@ -426,9 +431,9 @@ export async function getLxxHebrewProfile(lxxDatabasePath: string, bhsDatabasePa
       LEFT JOIN catss_verse_blocks vb ON vb.id=ag.verse_block_id
       LEFT JOIN catss_editions ed ON ed.id=vb.edition_id
       WHERE bm.bhs_word_id IN (${placeholders(batch)})${edition ? ' AND ed.code=?' : ''}
-      GROUP BY bm.bhs_word_id,bm.mapping_status`})
+      GROUP BY bm.bhs_word_id,bm.mapping_status`},{inProcess:true})
     for(const row of status.rows){const id=text(row.bhs_word_id),mapping=text(row.mapping_status);if(confident.includes(mapping as typeof confident[number]))confidentIds.add(id);else if(mapping==='ambiguous')ambiguousIds.add(id);if(Boolean(row.is_omission))omissionIds.add(id)}
-    const result = await runReadonlyQuery(lxxDatabasePath, { corpusId: 'lxx', maxRows: 5000, timeoutMs: 45_000, params, sql: `SELECT bm.bhs_word_id,lw.id word_id,lw.lemma greek_lemma,COALESCE(lw.gloss,lw.bol_gloss) meaning,lw.book,lw.chapter,lw.verse
+    const result = await runReadonlyQuery(lxxDatabasePath, { corpusId: 'lxx', maxRows: 5000, timeoutMs: 45_000, params, sql: `SELECT bm.bhs_word_id,lw.surface,lw.verse_id,lw.word_position,lw.part_of_speech,ed.code edition,ag.id group_id,ag.relation_type,bm.mapping_status,lw.id word_id,lw.lemma greek_lemma,COALESCE(lw.gloss,lw.bol_gloss) meaning,lw.book,lw.chapter,lw.verse
       FROM bhs_token_mappings bm
       JOIN catss_hebrew_units hu ON hu.id=bm.catss_hebrew_unit_id
       JOIN alignment_members hm ON hm.hebrew_unit_id=hu.id AND hm.side_role='MT_A'
@@ -441,28 +446,66 @@ export async function getLxxHebrewProfile(lxxDatabasePath: string, bhsDatabasePa
       JOIN catss_editions ed ON ed.id=vb.edition_id
       WHERE bm.bhs_word_id IN (${placeholders(batch)}) AND bm.mapping_status IN ('exact','grouped_exact','context_confirmed')${edition ? ' AND ed.code=?' : ''}
       ${directLexicalMember}
-      ORDER BY bm.bhs_word_id,ag.id,gm.member_order` })
+      ORDER BY bm.bhs_word_id,ag.id,gm.member_order` },{inProcess:true})
+    if (result.truncated || status.truncated) throw new Error('Too many LXX correspondences in one batch')
+    const source = await runReadonlyQuery(bhsDatabasePath, {
+      corpusId:'bhs', maxRows:batch.length, params:batch,
+      sql:`SELECT id,surface,lexeme,part_of_speech,book,chapter,verse,word_number FROM words WHERE id IN (${placeholders(batch)})`
+    },{inProcess:true})
+    const byId = new Map(source.rows.map(row => [text(row.id), row]))
     for (const row of result.rows) {
       const bhsKey=text(row.bhs_word_id)
-      const key = `${text(row.greek_lemma)}\u0000${text(row.meaning)}`, entry = entries.get(key) ?? { greekLemma: text(row.greek_lemma), ids: new Set<string>(), greekCount: new Set<string>(), refs: new Set<string>(), meaning: text(row.meaning) || undefined }
-      entry.ids.add(bhsKey); entry.greekCount.add(text(row.word_id)); entry.refs.add(`${text(row.book)} ${text(row.chapter)}:${text(row.verse)}`); entries.set(key, entry)
+      const h = byId.get(bhsKey)
+      const key = text(row.greek_lemma)
+      if (!h || !key || !compatibleParts(row.part_of_speech,h.part_of_speech)) continue
+      const entry = entries.get(key) ?? { greekLemma:key, ids:new Set<string>(), greekCount:new Set<string>(), refs:new Set<string>(), meaning:text(row.meaning) }
+      entry.greekCount.add(text(row.word_id))
+      if (entry.ids.has(bhsKey)) continue
+      occurrences.push({
+        reference:`${row.book} ${row.chapter}:${row.verse}`, mtReference:`${h.book} ${h.chapter}:${h.verse}`,
+        greekForm:text(row.surface), greekLemma:key, hebrewForm:text(h.surface), hebrewLemma:text(h.lexeme),
+        meaning:text(row.meaning), edition:text(row.edition), relationType:text(row.relation_type),
+        mappingStatus:text(row.mapping_status), alignmentGroupId:number(row.group_id),
+        greekLocation:{corpusId:'lxx',book:text(row.book),chapter:text(row.chapter),verse:text(row.verse),contextUnitId:number(row.verse_id),tokenId:number(row.word_id),tokenPosition:number(row.word_position),selectToken:true},
+        hebrewLocation:{corpusId:'bhs',book:text(h.book),chapter:text(h.chapter),verse:text(h.verse),contextUnitId:`${h.book}:${h.chapter}:${h.verse}`,tokenId:number(h.id),tokenPosition:number(h.word_number),selectToken:true}
+      })
+      entry.ids.add(bhsKey); entry.refs.add(`${text(row.book)} ${text(row.chapter)}:${text(row.verse)}`); entries.set(key, entry)
     }
   }
   const ambiguousCount=[...ambiguousIds].filter(id=>!confidentIds.has(id)).length, denominator=confidentIds.size, unmatchedCount=Math.max(0,ids.length-denominator-ambiguousCount)
   const profileEntries: LxxProfileEntry[] = [...entries.values()].map(entry => ({ greekLemma: entry.greekLemma, meaning: entry.meaning, alignedBhsOccurrenceCount: entry.ids.size, greekOccurrenceCount: entry.greekCount.size, percentage: denominator ? Number((entry.ids.size * 100 / denominator).toFixed(2)) : 0, references: [...entry.refs].slice(0, 8) })).sort((a, b) => b.alignedBhsOccurrenceCount - a.alignedBhsOccurrenceCount || a.greekLemma.localeCompare(b.greekLemma))
-  return { direction: 'hebrew-to-greek', hebrewLemma: lemma, totalBhsOccurrences: ids.length, confidentlyMappedOccurrences: denominator, omissionCount: omissionIds.size, ambiguousCount, unmatchedCount, entries: profileEntries, book: filters?.book, edition: filters?.edition }
+  const profile: LxxHebrewProfile = { direction: 'hebrew-to-greek', hebrewLemma: lemma, totalBhsOccurrences: ids.length, confidentlyMappedOccurrences: denominator, omissionCount: omissionIds.size, ambiguousCount, unmatchedCount, entries: profileEntries, book: filters?.book, edition: filters?.edition }
+  return {profile,occurrences}
 }
 
-export async function getLxxHebrewOccurrences(lxxDatabasePath: string, bhsDatabasePath: string, lemma: string, filters?: LxxProfileFilters, page = 1, pageSize = 50) {
-  const ids=await bhsLemmaIds(bhsDatabasePath,lemma,filters),wantedOffset=Math.max(0,page-1)*pageSize,rows:Record<string,unknown>[]=[],bhsIds=new Set<unknown>();let total=0
-  for(let offset=0;offset<ids.length;offset+=400){const batch=ids.slice(offset,offset+400),params:unknown[]=[...batch],edition=profileEditionFilter(filters,params),greek=filters?.correspondenceLemma?` AND lw.lemma=?`:'';if(filters?.correspondenceLemma)params.push(filters.correspondenceLemma)
-    const core=`FROM bhs_token_mappings bm JOIN catss_hebrew_units hu ON hu.id=bm.catss_hebrew_unit_id JOIN alignment_members hm ON hm.hebrew_unit_id=hu.id AND hm.side_role='MT_A' JOIN alignment_groups ag ON ag.id=hm.alignment_group_id JOIN alignment_members gm ON gm.alignment_group_id=ag.id AND gm.side_role='LXX' JOIN catss_greek_units gu ON gu.id=gm.greek_unit_id JOIN canonical_lxx_token_mappings cm ON cm.catss_greek_unit_id=gu.id AND cm.mapping_status IN ('exact','sequence_confirmed') JOIN words lw ON lw.id=cm.canonical_word_id JOIN catss_verse_blocks vb ON vb.id=ag.verse_block_id JOIN catss_editions ed ON ed.id=vb.edition_id WHERE bm.bhs_word_id IN (${placeholders(batch)}) AND bm.mapping_status IN ('exact','grouped_exact','context_confirmed')${edition?' AND ed.code=?':''}${greek}${directLexicalMember}`
-    const count=await runReadonlyQuery(lxxDatabasePath,{corpusId:'lxx',sql:`SELECT COUNT(*) total FROM (SELECT DISTINCT bm.bhs_word_id,lw.id,ag.id,bm.mapping_status ${core})`,params,maxRows:1}),batchTotal=number(count.rows[0]?.total),batchStart=Math.max(0,wantedOffset-total)
-    if(rows.length<pageSize&&batchStart<batchTotal){const found=await runReadonlyQuery(lxxDatabasePath,{corpusId:'lxx',sql:`SELECT DISTINCT lw.id greek_word_id,lw.book||' '||lw.chapter||':'||lw.verse reference,bm.bhs_word_id,lw.surface greek_form,lw.lemma greek_lemma,COALESCE(lw.gloss,lw.bol_gloss) meaning,ed.code edition,ag.relation_type,bm.mapping_status,ag.id alignment_group_id ${core} ORDER BY bm.bhs_word_id,lw.id,ag.id LIMIT ? OFFSET ?`,params:[...params,pageSize-rows.length,batchStart],maxRows:pageSize});rows.push(...found.rows);for(const row of found.rows)bhsIds.add(row.bhs_word_id)}
-    total+=batchTotal
+const forwardCache = new Map<string, ReturnType<typeof queryForwardProfile>>()
+async function loadForwardProfile(lxx:string,bhs:string,lemma:string,filters?:LxxProfileFilters) {
+  const files = await Promise.all([stat(lxx),stat(bhs)])
+  const key = JSON.stringify([lxx,bhs,files.map(f=>[f.ino,f.size,f.mtimeMs]),lemma,filters?.book,filters?.edition,!!filters?.surface])
+  const cached = forwardCache.get(key)
+  if (cached) return cached
+  const request = queryForwardProfile(lxx,bhs,lemma,filters)
+  forwardCache.set(key,request)
+  if (forwardCache.size > 4) forwardCache.delete(forwardCache.keys().next().value!)
+  try {
+    const result = await request
+    if (result.occurrences.length > 10000 && forwardCache.get(key) === request) forwardCache.delete(key)
+    return result
+  } catch (error) {
+    if (forwardCache.get(key) === request) forwardCache.delete(key)
+    throw error
   }
-  const bhsById=new Map<string,Record<string,unknown>>();if(bhsIds.size){const values=[...bhsIds],found=await runReadonlyQuery(bhsDatabasePath,{corpusId:'bhs',sql:`SELECT id,surface,lexeme FROM words WHERE id IN (${placeholders(values)})`,params:values,maxRows:5000});for(const row of found.rows)bhsById.set(text(row.id),row)}
-  return {rows:rows.map(row=>({...row,hebrewForm:bhsById.get(text(row.bhs_word_id))?.surface,hebrewLemma:bhsById.get(text(row.bhs_word_id))?.lexeme,greekForm:row.greek_form,greekLemma:row.greek_lemma,relationType:row.relation_type,mappingStatus:row.mapping_status,alignmentGroupId:row.alignment_group_id})) as LxxCorrespondenceOccurrence[],total}
+}
+
+export async function getLxxHebrewProfile(lxx:string,bhs:string,lemma:string,filters?:LxxProfileFilters) {
+  return (await loadForwardProfile(lxx,bhs,lemma,filters)).profile
+}
+
+export async function getLxxHebrewOccurrences(lxx:string,bhs:string,lemma:string,filters?:LxxProfileFilters,page=1,pageSize=50) {
+  const {occurrences} = await loadForwardProfile(lxx,bhs,lemma,filters)
+  const rows = filters?.correspondenceLemma ? occurrences.filter(row=>row.greekLemma===filters.correspondenceLemma) : occurrences
+  const start = Math.max(0,page-1)*pageSize
+  return {rows:rows.slice(start,start+pageSize),total:rows.length}
 }
 
 type ReverseOccurrence = LxxCorrespondenceOccurrence & { greekWordId: string }
@@ -528,11 +571,7 @@ async function queryReverseProfile(lxxDatabasePath: string, lemma: string, filte
       for (const row of found.rows) {
         const bhs = byId.get(text(row.bhs_word_id))
         if (!bhs?.lexeme) continue
-        const hebrewPos = text(bhs.part_of_speech)
-        const greekPos = text(row.greek_pos).toLowerCase().split(/[, ]+/)
-        if (greekPos.includes('article') && hebrewPos !== 'art') continue
-        if (hebrewPos === 'prep' && !greekPos.some(pos => pos === 'prep' || pos === 'preposition')) continue
-        if (hebrewPos === 'conj' && !greekPos.some(pos => pos === 'conj' || pos === 'conjunction')) continue
+        if (!compatibleParts(row.greek_pos,bhs.part_of_speech)) continue
         const hebrewLemma = text(bhs.lexeme), greekWordId = text(row.word_id)
         const entries = occurrences.get(hebrewLemma) ?? []
         if (entries.at(-1)?.greekWordId === greekWordId) continue

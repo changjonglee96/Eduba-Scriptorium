@@ -45,7 +45,6 @@ const api: AncientSourcesApi = {
   listAllAnnotations: () => ipcRenderer.invoke('annotations:all'),
   setAnnotationContext: (target,context) => ipcRenderer.invoke('annotations:context', target,context),
   getLxxHebrewProfile: (lemma, filters) => ipcRenderer.invoke('lxx:hebrew-profile', lemma, filters),
-  getLxxProfileOptions: () => ipcRenderer.invoke('lxx:profile-options'),
   getDatabaseStatuses: () => ipcRenderer.invoke('database:statuses'),
   getLxxHebrewOccurrences: (lemma, filters, page, pageSize) => ipcRenderer.invoke('lxx:hebrew-occurrences', lemma, filters, page, pageSize),
   getLxxGreekProfile: (lemma, filters) => ipcRenderer.invoke('lxx:greek-profile', lemma, filters),

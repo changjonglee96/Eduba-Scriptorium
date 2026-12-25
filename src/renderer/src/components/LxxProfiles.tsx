@@ -2,31 +2,41 @@ import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { biblicalBookDisplayName, localizeBibleLabel } from '../../../shared/biblicalBooks'
 import type { DocumentLocation, LxxCorrespondenceOccurrence } from '../../../shared/types'
-export function LxxProfilePanel({lemma}:{lemma:string}){
-  const [profile,setProfile]=useState<import('../../../shared/types').LxxHebrewProfile|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[book,setBook]=useState(''),[edition,setEdition]=useState(''),[openLemma,setOpenLemma]=useState<string|null>(null),[occurrences,setOccurrences]=useState<import('../../../shared/types').LxxCorrespondenceOccurrence[]>([]),[occurrenceTotal,setOccurrenceTotal]=useState(0),[occurrencePage,setOccurrencePage]=useState(1),[occurrenceLoading,setOccurrenceLoading]=useState(false),[occurrenceError,setOccurrenceError]=useState(''),[filterOptions,setFilterOptions]=useState<Array<{book:string;edition:string}>>([])
-  const occurrenceRequest=useRef(0)
-  useEffect(()=>{let alive=true;window.ancientSources.getLxxProfileOptions?.().then(rows=>{if(alive)setFilterOptions(rows)}).catch(()=>{});return()=>{alive=false;occurrenceRequest.current++}},[])
-
-  useEffect(()=>{let cancelled=false;setLoading(true);setError('');setOpenLemma(null);setOccurrences([]);setOccurrenceTotal(0);setOccurrenceError('');occurrenceRequest.current++;void window.ancientSources.getLxxHebrewProfile(lemma,{book:book||undefined,edition:edition||undefined}).then(value=>{if(!cancelled)setProfile(value)}).catch(error=>{if(!cancelled)setError(error instanceof Error?error.message:'Translation Profile unavailable')}).finally(()=>{if(!cancelled)setLoading(false)});return()=>{cancelled=true}},[lemma,book,edition])
-  const showOccurrences=async(greekLemma:string,page=1)=>{
-    const request=++occurrenceRequest.current
-    setOpenLemma(greekLemma);setOccurrences([]);setOccurrenceTotal(0);setOccurrencePage(page);setOccurrenceLoading(true);setOccurrenceError('')
-    try {
-      const found=await window.ancientSources.getLxxHebrewOccurrences(lemma,{book:book||undefined,edition:edition||undefined,correspondenceLemma:greekLemma},page,25)
-      if(request!==occurrenceRequest.current)return
-      setOccurrences(found.rows);setOccurrenceTotal(found.total)
-    } catch(error) {if(request===occurrenceRequest.current)setOccurrenceError(error instanceof Error?error.message:'Occurrences unavailable')}
-    finally {if(request===occurrenceRequest.current)setOccurrenceLoading(false)}
-  }
-  if(loading)return <aside className="lxx-profile"><strong>Translation Profile</strong><p className="muted">Loading correspondence profile…</p></aside>
-  if(error)return <aside className="lxx-profile"><strong>Translation Profile</strong><p className="error">{error}</p></aside>
-  if(!profile)return null
-  return <aside className="lxx-profile"><header><h4>Translation Profile</h4><small>Denominator: confidently mapped BHS lemma occurrences ({profile.confidentlyMappedOccurrences})</small></header><div className="lxx-profile-filters"><label>Book <select value={book} onChange={event=>{setBook(event.target.value);setEdition('')}}><option value="">All books</option>{[...new Set(filterOptions.map(row=>row.book))].map(value=><option key={value}>{value}</option>)}</select></label><label>Edition <select value={edition} onChange={event=>setEdition(event.target.value)}><option value="">All available CATSS editions</option>{[...new Set(filterOptions.filter(row=>!book||row.book===book).map(row=>row.edition))].map(value=><option key={value}>{value}</option>)}</select></label></div><dl className="lxx-profile-counts"><div><dt>Total BHS occurrences</dt><dd>{profile.totalBhsOccurrences}</dd></div><div><dt>Confidently mapped</dt><dd>{profile.confidentlyMappedOccurrences}</dd></div><div><dt>Omission</dt><dd>{profile.omissionCount}</dd></div><div><dt>Ambiguous</dt><dd>{profile.ambiguousCount}</dd></div><div><dt>Unmatched</dt><dd>{profile.unmatchedCount}</dd></div></dl>{profile.entries.length?<div className="lxx-profile-entries">{profile.entries.map(entry=><article key={`${entry.greekLemma}:${entry.meaning??''}`}><button type="button" onClick={()=>void showOccurrences(entry.greekLemma)}><strong dir="ltr">{entry.greekLemma}</strong>{entry.meaning&&<span> — {entry.meaning}</span>}<small>{entry.alignedBhsOccurrenceCount} BHS occurrences · {entry.percentage}%</small></button>{openLemma===entry.greekLemma&&<div className="lxx-profile-occurrences">{occurrenceLoading&&<p role="status">Loading occurrences…</p>}{occurrenceError&&<p role="alert">{occurrenceError}</p>}{occurrences.map((row,index)=><div key={`${row.alignmentGroupId}:${index}`}><span>{row.reference}</span> · <span dir="rtl">{row.hebrewForm}</span> → <span dir="ltr">{row.greekForm}</span>{row.edition&&<small> · {row.edition}</small>}{row.relationType&&<small> · {row.relationType}</small>}</div>)}{!occurrenceLoading&&!occurrenceError&&<footer><button disabled={occurrencePage<=1} onClick={()=>void showOccurrences(entry.greekLemma,occurrencePage-1)}>Previous occurrences</button><small>Page {occurrencePage} · {occurrenceTotal} mapped occurrences</small><button disabled={occurrencePage*25>=occurrenceTotal} onClick={()=>void showOccurrences(entry.greekLemma,occurrencePage+1)}>Next occurrences</button></footer>}</div>}</article>)}</div>:<p className="muted">No confident Greek correspondences for this lemma.</p>}</aside>
+type ProfileProps = {
+  lemma:string
+  forward?:boolean
+  surface?:boolean
+  language?:'en'|'ko'
+  onOpenDocument?(location:DocumentLocation):void
+  onOpenInSplit?(location:DocumentLocation):void
 }
 
-export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpenInSplit}:{lemma:string;language?:'en'|'ko';onOpenDocument?(location:DocumentLocation):void;onOpenInSplit?(location:DocumentLocation):void}){
-  const [profile,setProfile]=useState<import('../../../shared/types').LxxGreekProfile|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('')
-  useEffect(()=>{let cancelled=false;setLoading(true);setError('');void window.ancientSources.getLxxGreekProfile(lemma).then(value=>{if(!cancelled)setProfile(value)}).catch(error=>{if(!cancelled)setError(error instanceof Error?error.message:'Reverse profile unavailable')}).finally(()=>{if(!cancelled)setLoading(false)});return()=>{cancelled=true}},[lemma])
+export function LxxProfilePanel({lemma,forward=true,surface=false,language='en',onOpenDocument,onOpenInSplit}:ProfileProps) {
+  const filters = surface ? {surface:true} : {}
+  const title = forward ? 'LXX Correspondence Profile' : 'MT Correspondence Profile'
+  type Chart = {mapped:number;total:number;entries:Array<{label:string;alignedOccurrenceCount:number}>}
+  const [profile,setProfile] = useState<Chart>()
+  const [loading,setLoading] = useState(true)
+  const [error,setError] = useState('')
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError('')
+    async function load(): Promise<Chart> {
+      if (forward) {
+        const data = await window.ancientSources.getLxxHebrewProfile(lemma,filters)
+        return {mapped:data.confidentlyMappedOccurrences,total:data.totalBhsOccurrences,
+          entries:data.entries.map(entry=>({label:entry.greekLemma,alignedOccurrenceCount:entry.alignedBhsOccurrenceCount}))}
+      }
+      const data = await window.ancientSources.getLxxGreekProfile(lemma)
+      return {mapped:data.confidentlyMappedOccurrences,total:data.totalGreekOccurrences,
+        entries:data.entries.map(entry=>({label:entry.hebrewLemma,alignedOccurrenceCount:entry.alignedOccurrenceCount}))}
+    }
+    void load().then(value=>{if(active)setProfile(value)})
+      .catch(reason=>{if(active)setError(String(reason))})
+      .finally(()=>{if(active)setLoading(false)})
+    return ()=>{active=false}
+  },[lemma,forward,surface])
   const [selected,setSelected] = useState<string>()
   const [page,setPage] = useState(1)
   const [details,setDetails] = useState<{rows:LxxCorrespondenceOccurrence[];total:number}>()
@@ -73,14 +83,14 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
     }
     position()
     element.focus({preventScroll:true})
-    const resize = new ResizeObserver(position)
-    resize.observe(element)
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(position)
+    resize?.observe(element)
     window.addEventListener('resize',position)
     window.addEventListener('scroll',position,true)
     document.addEventListener('pointerdown',dismiss)
     document.addEventListener('keydown',escape,true)
     return () => {
-      resize.disconnect()
+      resize?.disconnect()
       window.removeEventListener('resize',position)
       window.removeEventListener('scroll',position,true)
       document.removeEventListener('pointerdown',dismiss)
@@ -91,11 +101,14 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
   useEffect(() => {
     if (!selected) return
     let active = true
-    void window.ancientSources.getLxxGreekOccurrences(lemma,{correspondenceLemma:selected},page,pageSize)
+    const request = forward
+      ? window.ancientSources.getLxxHebrewOccurrences(lemma,{...filters,correspondenceLemma:selected},page,pageSize)
+      : window.ancientSources.getLxxGreekOccurrences(lemma,{...filters,correspondenceLemma:selected},page,pageSize)
+    void request
       .then(result => { if (active) setDetails(result) })
       .catch(() => { if (active) setDetailError(true) })
     return () => { active = false }
-  },[lemma,selected,page])
+  },[lemma,selected,page,forward,surface])
   const show = (target: string | undefined, nextPage = 1) => {
     setDetails(undefined)
     setDetailError(false)
@@ -109,11 +122,11 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
     setAnchor(trigger)
     if (selected !== target) show(target)
   }
-  if(loading)return <aside className="lxx-profile"><strong>MT Correspondence Profile</strong><p className="muted">Loading reverse correspondence…</p></aside>
-  if(error||!profile)return error?<aside className="lxx-profile"><strong>MT Correspondence Profile</strong><p className="error">{error}</p></aside>:null
+  if(loading)return <aside className="lxx-profile"><strong>{title}</strong><p className="muted">Loading correspondence…</p></aside>
+  if(error||!profile)return error?<aside className="lxx-profile"><strong>{title}</strong><p className="error">{error}</p></aside>:null
   const ko = language === 'ko'
   const total = profile.entries.reduce((count, entry) => count + entry.alignedOccurrenceCount, 0)
-  const slices = profile.entries.slice(0, 7).map(entry => ({label: entry.hebrewLemma, count: entry.alignedOccurrenceCount}))
+  const slices = profile.entries.slice(0, 7).map(entry => ({label: entry.label, count: entry.alignedOccurrenceCount}))
   const other = total - slices.reduce((count, slice) => count + slice.count, 0)
   if (other) slices.push({label: ko ? '기타' : 'Other', count: other})
   const colors = ['#267c9d', '#bc671e', '#3a8057', '#985791', '#a48b24', '#5e64ae', '#aa5058', '#767a82']
@@ -125,7 +138,7 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
     return {...slice, color: colors[index], start, end: cursor, percentage}
   })
   return <aside className="lxx-profile">
-    <header><h4>MT Correspondence Profile</h4><small><bdi>{lemma}</bdi> · {ko ? '대응 용례' : 'Mapped occurrences'} {profile.confidentlyMappedOccurrences} / {profile.totalGreekOccurrences}</small></header>
+    <header><h4>{title}</h4><small><bdi>{lemma}</bdi> · {ko ? '대응 용례' : 'Mapped occurrences'} {profile.mapped} / {profile.total}</small></header>
     {total ? <div className="lxx-reverse-chart">
       <div className="lxx-reverse-pie" aria-hidden="true" style={{background: `conic-gradient(${segments.map(segment => `${segment.color} ${segment.start * 100 / total}% ${segment.end * 100 / total}%`).join(', ')})`}}/>
       <div>
@@ -140,14 +153,14 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
             <span className="catss-reference-link">{ko ? '기타' : 'Other'}</span>
             <small>{other} · {(other*100/total).toFixed(1)}%</small>
           </summary>
-          <ul className="lxx-reverse-legend">{profile.entries.slice(7).map(entry => <li key={entry.hebrewLemma}>
+          <ul className="lxx-reverse-legend">{profile.entries.slice(7).map(entry => <li key={entry.label}>
             <span aria-hidden="true" style={{backgroundColor:colors[7]}}/>
-            <button type="button" className="catss-reference-link" aria-haspopup="dialog" onClick={event=>open(entry.hebrewLemma,event.currentTarget)}><bdi>{entry.hebrewLemma}</bdi></button>
+            <button type="button" className="catss-reference-link" aria-haspopup="dialog" onClick={event=>open(entry.label,event.currentTarget)}><bdi>{entry.label}</bdi></button>
             <small>{entry.alignedOccurrenceCount} · {(entry.alignedOccurrenceCount*100/total).toFixed(1)}%</small>
           </li>)}</ul>
         </details>}
       </div>
-    </div> : <p className="muted">{ko ? '확인된 MT 대응이 없습니다.' : 'No confident MT correspondences for this lemma.'}</p>}
+    </div> : <p className="muted">{ko ? '확인된 대응이 없습니다.' : 'No confident correspondences found.'}</p>}
     {selected && anchor && createPortal(<div ref={popup}
       className={`parallel-popup anchored-relation-popup lxx-occurrence-popup${closing?' closing':''}`}
       role="dialog" tabIndex={-1} style={bounds}
@@ -161,8 +174,10 @@ export function LxxReverseProfilePanel({lemma,language='en',onOpenDocument,onOpe
         : !details ? <p role="status">{ko ? '용례 불러오는 중…' : 'Loading occurrences…'}</p>
         : <>
           {details.rows.map((row,index) => {
-            const location = row.hebrewLocation ?? row.greekLocation
-            const corpus = row.hebrewLocation ? 'bhs' : 'lxx'
+            const location = forward && row.hebrewLocation && row.greekLocation
+              ? {...row.hebrewLocation, correspondingGreek:row.greekLocation}
+              : forward ? row.greekLocation : row.hebrewLocation ?? row.greekLocation
+            const corpus = location?.corpusId==='bhs' ? 'bhs' : 'lxx'
             const reference = location?.book
               ? localizeBibleLabel(`${biblicalBookDisplayName(corpus,location.book)} ${location.chapter}:${location.verse}`,language)
               : row.mtReference ?? row.reference

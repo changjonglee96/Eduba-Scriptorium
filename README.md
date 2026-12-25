@@ -62,7 +62,7 @@ Start with an unpointed query such as `מלך` to search by consonants. Use **Le
 
 ### Hebrew–Greek correspondence in the Septuagint
 
-Select **LXX** and enter a Hebrew word to see which Greek words correspond to it in the aligned Septuagint. The correspondence profile shows how the Greek renderings are distributed. Select a correspondence to inspect its occurrences and open the passage. Coverage follows the available CATSS alignments.
+Search for a Hebrew word in **BHS** or **LXX** to see its Greek correspondences. The correspondence profile shows how the Greek renderings are distributed. Select a correspondence to inspect its occurrences. Opening one shows the BHS passage with LXX enabled, or opens the LXX reader if that Greek word is absent from the BHS view. Coverage follows the available CATSS alignments.
 
 ### Hebrew input for Syriac and Ugaritic
 
