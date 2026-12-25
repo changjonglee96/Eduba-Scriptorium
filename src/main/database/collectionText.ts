@@ -29,8 +29,8 @@ const NO_MARKS:SourceTextMark[]=[]
 // Without brackets, slashes or a dot run nothing in the projection can mark a line.
 const hasPgpNotation=(raw:string)=>/[[\]()/]/.test(raw)||/\.\s*\./.test(raw)
 /** The reading of a PGP line without building its tokens (search index). */
-export const pgpLineText=(raw:string,prefix:string)=>hasPgpNotation(raw)?projectPgpLine(raw,prefix).text:raw
-export function projectPgpLine(raw:string,prefix:string):{text:string;tokens:ContextToken[]} {
+export const pgpLineText=(raw:string,prefix:string)=>hasPgpNotation(raw)?projectPgpLine(raw,prefix,true).text:raw
+export function projectPgpLine(raw:string,prefix:string,textOnly=false):{text:string;tokens:ContextToken[]} {
   if(!hasPgpNotation(raw))return plainPgpLine(raw,prefix)
   type Range={start:number;end:number;markStart:number;markEnd:number;mark?:SourceTextMark;remove:number[]}
   const ranges:Range[]=[],stack:Array<{index:number;close:']'|')'}>=[],edgeMarks:Array<{offset:number;mark:SourceTextMark}>=[],allMarks:SourceTextMark[]=[],reserved=new Set<number>(),insertions=new Map<number,{text:string;mark:SourceTextMark}>()
@@ -122,6 +122,15 @@ export function projectPgpLine(raw:string,prefix:string):{text:string;tokens:Con
   }
   // Most lines carry no editorial notation: their reading is the raw line.
   if(!ranges.length&&!edgeMarks.length&&!insertions.size)return plainPgpLine(raw,prefix)
+  // Indexing needs the projected reading only, without per-character or token metadata.
+  if(textOnly){
+    let text=''
+    for(let i=0;i<raw.length;i++){
+      text+=insertions.get(i)?.text??''
+      if(!pairedPositions.has(i)&&!reserved.has(i))text+=raw[i]
+    }
+    return {text,tokens:[]}
+  }
   // Marks per source offset, in range order then edge order (one pass per range, not per character).
   const marksAt:Array<SourceTextMark[]|undefined>=new Array(raw.length)
   for(const range of ranges)if(range.mark)for(let index=Math.max(0,range.markStart);index<=range.markEnd&&index<raw.length;index++)(marksAt[index]??=[]).push(range.mark)

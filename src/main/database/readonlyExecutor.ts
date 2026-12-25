@@ -24,27 +24,56 @@ export async function runReadonlyQuery(dbPath: string, request: QueryRequest, op
     const message=executeWorkerQuery(payload,openPooledReadonly)
     return {readerPage:message.readerPage,queryId,corpusId:request.corpusId,columns:message.columns,rows:message.rows,rowCount:message.rows.length,truncated:message.truncated,durationMs:message.durationMs,sql:request.sql,params}
   }
-  return new Promise((resolve, reject) => {
-    const worker = acquireWorker()
-    let settled = false
-    // Only this query's own listeners are removed: Worker keeps internal listeners (they start its message port).
-    const onMessage = (message: QueryWorkerSuccess | QueryWorkerFailure) => {
-      if (settled) return
-      settled = true; clearTimeout(timer); detach(); releaseWorker(worker)
-      if (!message.ok) reject(new Error(message.error))
-      else resolve({ readerPage:message.readerPage, queryId, corpusId: request.corpusId, columns: message.columns, rows: message.rows, rowCount: message.rows.length, truncated: message.truncated, durationMs: message.durationMs, sql: request.sql, params })
-    }
-    const onError = (error: Error) => { if (settled) return; settled = true; clearTimeout(timer); discard(); reject(error) }
-    const onExit = (code: number) => { if (settled) return; settled = true; clearTimeout(timer); detach(); reject(new Error(`SQLite query worker exited with code ${code}`)) }
-    const detach = () => { active.delete(queryId); worker.off('message', onMessage); worker.off('error', onError); worker.off('exit', onExit) }
-    const discard = () => { detach(); void worker.terminate() }
-    const timer = setTimeout(() => {
-      if (settled) return
-      settled = true; discard(); reject(new Error(`Query timed out after ${Math.round(timeoutMs/1000)} seconds`))
-    }, timeoutMs)
-    active.set(queryId,()=>{if(settled)return;settled=true;clearTimeout(timer);discard();reject(new Error('Query cancelled'))})
-    worker.on('message', onMessage); worker.on('error', onError); worker.on('exit', onExit)
-    worker.postMessage(payload)
+  const deadline=Date.now()+timeoutMs
+  let cancelled=false
+  const reserved=()=>{cancelled=true}
+  const queued=reserveSlot(queryId,timeoutMs,reserved)
+  if(queued)await queued
+  try {
+    if(cancelled)throw new Error('Query cancelled')
+    return await new Promise<QueryResult>((resolve, reject) => {
+      const worker = acquireWorker()
+      let settled = false
+      // Only this query's own listeners are removed: Worker keeps internal listeners (they start its message port).
+      const onMessage = (message: QueryWorkerSuccess | QueryWorkerFailure) => {
+        if (settled) return
+        settled = true; clearTimeout(timer); detach(); releaseWorker(worker)
+        if (!message.ok) reject(new Error(message.error))
+        else resolve({ readerPage:message.readerPage, queryId, corpusId: request.corpusId, columns: message.columns, rows: message.rows, rowCount: message.rows.length, truncated: message.truncated, durationMs: message.durationMs, sql: request.sql, params })
+      }
+      const onError = (error: Error) => { if (settled) return; settled = true; clearTimeout(timer); discard(); reject(error) }
+      const onExit = (code: number) => { if (settled) return; settled = true; clearTimeout(timer); detach(); reject(new Error(`SQLite query worker exited with code ${code}`)) }
+      const detach = () => { active.delete(queryId); worker.off('message', onMessage); worker.off('error', onError); worker.off('exit', onExit) }
+      const discard = () => { detach(); void worker.terminate() }
+      const timer = setTimeout(() => {
+        if (settled) return
+        settled = true; discard(); reject(new Error(`Query timed out after ${Math.round(timeoutMs/1000)} seconds`))
+      }, Math.max(0,deadline-Date.now()))
+      active.set(queryId,()=>{if(settled)return;settled=true;clearTimeout(timer);discard();reject(new Error('Query cancelled'))})
+      worker.on('message', onMessage); worker.on('error', onError); worker.on('exit', onExit)
+      try { worker.postMessage(payload) }
+      catch(error){onError(error instanceof Error?error:new Error(String(error)))}
+    })
+  }finally{
+    if(active.get(queryId)===reserved)active.delete(queryId)
+    running--
+    const next=waiting.values().next().value
+    if(next)next()
+  }
+}
+
+// Bound simultaneous SQLite connections under multi-corpus searches. Queue time
+// counts against the original deadline, and pending queries remain cancellable.
+const waiting=new Map<string,()=>void>()
+let running=0
+function reserveSlot(id:string,ms:number,reserved:()=>void){
+  const start=()=>{running++;active.set(id,reserved)}
+  if(running<8){start();return}
+  return new Promise<void>((resolve,reject)=>{
+    const remove=()=>{clearTimeout(timer);waiting.delete(id);active.delete(id)}
+    const timer=setTimeout(()=>{remove();reject(new Error('Query timed out waiting for a worker'))},ms)
+    active.set(id,()=>{remove();reject(new Error('Query cancelled'))})
+    waiting.set(id,()=>{remove();start();resolve()})
   })
 }
 
@@ -65,6 +94,6 @@ function releaseWorker(worker: Worker) {
   idle.push(entry)
 }
 /** Called when the app quits: idle workers would otherwise keep their corpus files open. */
-export function closeQueryWorkers() { for (const { worker } of idle.splice(0)) void worker.terminate() }
+export function closeQueryWorkers() { for(const cancel of [...active.values()])cancel(); for (const { worker } of idle.splice(0)) void worker.terminate() }
 
 export function cancelQuery(queryId: string): boolean { const cancel = active.get(queryId); if (!cancel) return false; cancel(); return true }

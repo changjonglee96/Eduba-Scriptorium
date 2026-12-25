@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 import type {CorpusSearchResult,SearchCondition} from '../../shared/types'
 import {runReadonlyQuery} from './readonlyExecutor'
 import {buildUgariticSearch,operatorSql} from './simpleSearch'
-import {inspectSchema} from './schemaInspector'
+import {searchSchema} from './schemaInspector'
 import {openPooledReadonly} from './readonlyPool'
 import {enrichSearchContexts} from './contextReader'
 import {compareUgariticCatalog,oraccTextsInUgaritCatalog} from './ugariticOracc'
@@ -39,7 +39,7 @@ export async function appendOraccUgaritic(found:CorpusSearchResult,ugariticPath:
   // All hit keys are read directly (the query workers cap a result at 5,000 rows); only the shown page is enriched.
   const oraccHits=openPooledReadonly(oraccPath).prepare(`SELECT w.id,t.designation,l.line_order,w.line_token_order FROM ${from}`).all(...params) as Array<Record<string,unknown>>
   if(!oraccHits.length)return found
-  const built=buildUgariticSearch(inspectSchema('ugaritic',ugariticPath),conditions,1,1,mode)
+  const built=buildUgariticSearch(searchSchema('ugaritic',ugariticPath),conditions,1,1,mode)
   if(!built)return found
   const ugaritHits=openPooledReadonly(ugariticPath).prepare(built.countSql.replace('SELECT COUNT(*) AS total FROM matches','SELECT m.word_id,t.ktu,l.position,w.word_position FROM matches m JOIN words w ON w.id=m.word_id JOIN lines l ON l.id=w.line_id JOIN tablets t ON t.id=l.tablet_id')).all(...built.params) as Array<Record<string,unknown>>
   const ktuOf=(designation:string)=>designation.match(/KTU\s*3?\s*(\d+\.\d+[a-z]?)/i)?.[1]

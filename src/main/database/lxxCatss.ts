@@ -118,7 +118,7 @@ export async function searchLxxHebrewCorrespondences(
       ${options.bookScope?'AND lw.book = ?':''}
       ${directLexicalMember}`
   const params = options.bookScope?[JSON.stringify(bhsIds),options.bookScope]:[JSON.stringify(bhsIds)]
-  const count = await runReadonlyQuery(lxxDatabasePath, {corpusId:'lxx', sql:`SELECT COUNT(DISTINCT lw.id) AS total ${joins}`, params, maxRows:1})
+  const count = await runReadonlyQuery(lxxDatabasePath, {corpusId:'lxx', sql:`SELECT COUNT(*) AS total FROM (SELECT lw.id ${joins} GROUP BY lw.id)`, params, maxRows:1})
   const total = number(count.rows[0]?.total)
   const limit = Math.min(5000, Math.max(1, pageSize))
   const offset = Math.max(0, page - 1) * limit

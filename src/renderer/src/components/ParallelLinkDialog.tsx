@@ -5,7 +5,7 @@ import {LINKABLE_CORPORA,parallelGroupOf,userLinkForbidden,type ParallelEndpoint
 import {parallelLabel} from '../../../shared/parallels'
 import {unitEndpoint,userParallelsChanged} from './userParallelsStore'
 
-const CORPUS_NAME:Partial<Record<CorpusId,string>>={bhs:'BHS',aleppo:'Aleppo',lxx:'LXX',dss:'DSS',sp:'SP',targum:'Targum',syriac:'Peshitta',nt:'NT',mishnah:'Mishnah',cairo_geniza:'Cairo Geniza',extra_biblical:'Extra-biblical',dss_extrabiblical:'ETCBC',ugaritic:'Ugaritic',oracc:'Oracc',cdli:'CDLI',classical_greek:'Classical Greek',hittite:'Hittite',egyptian:'Egyptian'}
+const CORPUS_NAME:Partial<Record<CorpusId,string>>={bhs:'BHS',aleppo:'Aleppo',lxx:'LXX',dss:'DSS',sp:'SP',targum:'Targum',syriac:'Peshitta',nt:'NT',mishnah:'Mishnah',cairo_geniza:'Cairo Geniza',extra_biblical:'Inscriptions of Israel',dss_extrabiblical:'ETCBC',ugaritic:'Ugaritic',oracc:'Oracc',cdli:'CDLI',classical_greek:'Classical Greek',hittite:'Hittite',egyptian:'Egyptian'}
 type Found={corpusId:CorpusId;entry:LibraryEntry}
 type Level={title:string;corpusId:CorpusId;entries:LibraryEntry[];request:LibraryBrowseRequest;page:number;total:number}
 /** Bible ends show with the localized short label (창 1:1 / Gen 1:1); other corpora keep their Reader label. */

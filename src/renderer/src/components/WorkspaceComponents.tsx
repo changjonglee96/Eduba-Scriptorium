@@ -1,3 +1,4 @@
+import {readerLookup} from './readerLookup'
 import {LibraryHistory,rememberDocument} from './LibraryHistory'
 import {oraccProjectLabel} from '../../../shared/oraccProjectNames'
 import {readPreference, writePreference, readStringList} from '../preferences'
@@ -290,9 +291,18 @@ const bhsWitnessTokenTarget=(edition:BhsWitnessEdition,word:WitnessWord):Annotat
 function annotationContext(data:DocumentReaderData,target:AnnotationTarget,language:UiLanguage):AnnotationContext|undefined{
   let unit:DocumentReaderData['units'][number]|undefined,token:ContextToken|undefined,witness:{edition:BhsWitnessEdition;word:WitnessWord}|undefined
   if(isDocumentTarget(target)){const title=data.corpusId==='bhs'||data.corpusId==='lxx'||data.corpusId==='nt'?localizeBibleLabel(data.title,language):data.title;return {label:title,excerpt:(data.subtitle??'').slice(0,300),location:data.location}}
-  if(target.targetType==='passage'){const unitId=passageUnitId(target.targetKey);unit=data.units.find(item=>String(item.id)===String(unitId))}
-  else if(target.targetType==='range'&&target.range)unit=data.units.find(item=>String(item.id)===target.range!.start.unitId)
-  else for(const item of data.units){const found=item.tokens.find(candidate=>String(candidate.id)===target.targetKey);if(found){unit=item;token=found;break}if(data.corpusId==='bhs'&&target.corpusId==='bhs'){const candidates:Array<{edition:BhsWitnessEdition;word:WitnessWord}>= [...(item.aleppoWords??[]).map(word=>({edition:'Aleppo' as const,word})),...(item.spWords??[]).map(word=>({edition:'SP' as const,word})),...(item.dssWitnesses??[]).flatMap(scroll=>(scroll.words??[]).map(word=>({edition:'DSS' as const,word})))];const matched=candidates.find(candidate=>bhsWitnessTokenTarget(candidate.edition,candidate.word)?.targetKey===target.targetKey);if(matched){unit=item;witness=matched;break}}}
+  if(target.corpusId!==data.corpusId)return undefined
+  const lookup=readerLookup(data.units)
+  if(target.targetType==='passage')unit=lookup.unit(String(passageUnitId(target.targetKey)))
+  else if(target.targetType==='range'&&target.range)unit=lookup.unit(target.range.start.unitId)
+  else {
+    const hit=lookup.token(target.targetKey)
+    if(hit){unit=hit.unit;token=hit.token}
+    else if(data.corpusId==='bhs'&&target.targetKey.startsWith('witness:')){
+      const match=lookup.witness(target.targetKey)
+      if(match){unit=match.unit;witness=match}
+    }
+  }
   if(!unit)return undefined
   const text=unit.primaryText??'',range=target.range
   const excerpt=token?token.surface:witness?.word.text??(range&&range.layer==='source'&&range.start.unitId===range.end.unitId?text.slice(range.start.offset,range.end.offset):text)
@@ -373,7 +383,8 @@ function TargumText({text,tokens,language,onSelect,selectedId}:{text:string;toke
 type LayerKey='ntDelitzsch'|'oraccCdliEnglish'|'bhsCatssLxx'|'egyptianGerman'|'egyptianEnglish'|'egyptianKorean'|'ancientKorean'|'ancientEnglish'|'extraBiblicalKorean'|'extraBiblicalEnglish'|'ugariticKorean'|'ugariticEnglish'|'dssEnglish'|'bhsOriginal'|'ntOriginal'|'dssKorean'|'bhsMishnah'|'mishnahEnglish'|'mishnahKorean'|'mishnahBhs'|'showKoreanInEnglishUi'|'bhsAleppo'|'bhsSp'|'bhsDss'|'bhsTg'|'memoMargin'
 // Suspended in 0.9.3, restored in 1.0.19 (user decision): Sefaria Onkelos/Jonathan/Writings only, shown as plain text between DSS and LXX.
 const BHS_TARGUM_LAYER_ENABLED = true
-const lastLayerPreference:Partial<Record<LayerKey,boolean>>={}
+// Never reuse a reader setting across different settings providers.
+const layerPreferences=new WeakMap<object,Partial<Record<LayerKey,boolean>>>()
 const LAYER_EVENTS={ntDelitzsch:'nt-delitzsch-visibility',oraccCdliEnglish:'oracc-cdli-translation-visibility',bhsCatssLxx:'bhs-catss-lxx-visibility',egyptianGerman:'egyptian-german-visibility',egyptianEnglish:'egyptian-english-visibility',egyptianKorean:'egyptian-korean-visibility',ancientKorean:'ancient-korean-visibility',ancientEnglish:'ancient-english-visibility',extraBiblicalKorean:'extra-biblical-korean-visibility',extraBiblicalEnglish:'extra-biblical-english-visibility',ugariticKorean:'ugaritic-korean-visibility',ugariticEnglish:'ugaritic-english-visibility',dssEnglish:'dss-english-visibility',bhsOriginal:'bhs-original-visibility',ntOriginal:'nt-original-visibility',dssKorean:'dss-korean-visibility',bhsMishnah:'bhs-mishnah-visibility',mishnahEnglish:'mishnah-english-visibility',mishnahKorean:'mishnah-korean-visibility',mishnahBhs:'mishnah-bhs-visibility',showKoreanInEnglishUi:'korean-in-english-ui-visibility',bhsAleppo:'bhs-aleppo-visibility',bhsSp:'bhs-sp-visibility',bhsDss:'bhs-dss-visibility',bhsTg:'bhs-tg-visibility',memoMargin:'memo-margin-visibility'} as const
 // Saves are chained so two quick toggles never read the same settings snapshot and overwrite each other.
 let layerSave:Promise<unknown>=Promise.resolve()
@@ -393,6 +404,9 @@ function readLayerSettings(){
 }
 function useReaderLayerPreference(key:LayerKey,enabled=true){
   const defaultValue=key.startsWith('egyptian')||key==='ancientKorean'||key==='ancientEnglish'||key==='bhsOriginal'||key==='ntOriginal'||key==='dssEnglish'
+  const api=window.ancientSources??window
+  let lastLayerPreference=layerPreferences.get(api)
+  if(!lastLayerPreference){lastLayerPreference={};layerPreferences.set(api,lastLayerPreference)}
   const [value,setValue]=useState(()=>lastLayerPreference[key]??defaultValue)
   const setLocal=(next:boolean)=>{lastLayerPreference[key]=next;setValue(next)}
   useEffect(()=>{
@@ -558,7 +572,7 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
     return cancel
   },[data])
   useEffect(()=>{if(restoreScrollTop!==undefined)return;const timer=window.setTimeout(()=>{if(navAnchor.current)return;const root=readerElement.current;if(!root)return;if(data.location.readerOffset!==undefined){root.scrollIntoView({block:'start'});return}Array.from(root.querySelectorAll<HTMLElement>('.reader-unit')).find(unit=>unit.id===`reader-unit-${data.location.contextUnitId}`)?.scrollIntoView({block:'center'})},50);return()=>window.clearTimeout(timer)},[data])
-  useEffect(()=>{const token=data.location.selectToken?data.units.flatMap(unit=>unit.tokens).find(token=>String(token.id)===String(data.location.tokenId))??null:null;setSelectedToken(token);setSelectedCatssToken(null);setSelectedWitness(null);setSelectedAlignmentGroupIds(token?[...new Set([...(token.lxxCorrespondence??[]).map(link=>link.alignmentGroupId),...(token.alignmentRelations??[]).map(relation=>relation.alignmentGroupId)].filter((id):id is number=>id!==undefined))]:[]);setActiveUnitId(String(data.location.contextUnitId));setRangeEndId(null);setCopyPicker(null);setAnnotationMenu(null);setNoteEditor(null)},[data.corpusId,data.location.documentId,data.location.documentOccurrenceId,data.location.contextUnitId,data.location.tokenId,data.location.selectToken])
+  useEffect(()=>{const token=data.location.selectToken?readerLookup(data.units).token(String(data.location.tokenId))?.token??null:null;setSelectedToken(token);setSelectedCatssToken(null);setSelectedWitness(null);setSelectedAlignmentGroupIds(token?[...new Set([...(token.lxxCorrespondence??[]).map(link=>link.alignmentGroupId),...(token.alignmentRelations??[]).map(relation=>relation.alignmentGroupId)].filter((id):id is number=>id!==undefined))]:[]);setActiveUnitId(String(data.location.contextUnitId));setRangeEndId(null);setCopyPicker(null);setAnnotationMenu(null);setNoteEditor(null)},[data.corpusId,data.location.documentId,data.location.documentOccurrenceId,data.location.contextUnitId,data.location.tokenId,data.location.selectToken])
   useEffect(() => {
     if (typeof window.ancientSources?.listAnnotations !== 'function') return
     let generation = 0
@@ -937,7 +951,7 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
   // NT discourse links (Refers to / Hidden subject / roles): go to the linked word and select it. Same chapter: scroll + select;
   // another chapter: open it, then select the word once that chapter has loaded.
   const pendingWord=useRef<string|null>(null)
-  const selectWordById=(tokenId:string)=>{const token=data.units.flatMap(unit=>unit.tokens).find(item=>String(item.id)===tokenId);if(!token)return false;setSelectedToken(token);window.requestAnimationFrame(()=>readerElement.current?.querySelector<HTMLElement>(`.source-token[data-token-id="${CSS.escape(tokenId)}"]`)?.scrollIntoView({block:'center'}));return true}
+  const selectWordById=(tokenId:string)=>{const token=readerLookup(data.units).token(tokenId)?.token;if(!token)return false;setSelectedToken(token);window.requestAnimationFrame(()=>readerElement.current?.querySelector<HTMLElement>(`.source-token[data-token-id="${CSS.escape(tokenId)}"]`)?.scrollIntoView({block:'center'}));return true}
   const goToWord=(location:DocumentLocation)=>{const tokenId=location.tokenId===undefined?null:String(location.tokenId);if(tokenId&&selectWordById(tokenId))return;pendingWord.current=tokenId;onNavigate(location)}
   useEffect(()=>{const tokenId=pendingWord.current;if(tokenId&&selectWordById(tokenId))pendingWord.current=null},[data])
   const selectToken=(item:ContextToken)=>{if(window.getSelection()?.toString())return;setAnnotationMenu(null);setSelectedToken(item);setSelectedCatssToken(null);setSelectedWitness(null);setSelectedAlignmentGroupIds([...new Set([...(item.lxxCorrespondence??[]).map(link=>link.alignmentGroupId),...(item.alignmentRelations??[]).map(relation=>relation.alignmentGroupId)].filter((id):id is number=>id!==undefined))])}
@@ -947,7 +961,7 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
     const notes=manuscriptTokenNotes(token,language),marked=Boolean(notes.symbols||token.egyptianTeiRawXml),differs=token.differs||token.lxxPlus||token.apparatus?.some(note=>note.differsFromLeningrad==='true')
     return <span className="annotation-token-wrap" key={`token-${String(token.id)}-${index}`}><span role="button" tabIndex={String(token.id)===String(data.location.tokenId)?0:-1} className={`source-token${differs?' textual-difference':''}${marked?' has-manuscript-marker':''}${String(token.id)===String(selectedToken?.id)?' selected-token':''}${selectedCatssToken&&token.alignmentRelations?.some(item=>selectedAlignmentGroupIds.includes(item.alignmentGroupId))?' aligned-token':''}${saved?.highlight?' annotated-token':''}${saved?.note?' annotated-note':''}`} lang={token.language} data-token-id={String(token.id)} data-highlight-style={saved?.highlightStyle} onClick={()=>selectToken(token)} onContextMenu={event=>showAnnotationMenu(event,target)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectToken(token)}}}>{['oracc','cdli'].includes(data.corpusId)?<CuneiformTransliteration text={part.text}/>:data.corpusId==='egyptian'&&!token.egyptianTeiRawXml&&part.text.includes('[')?<EgyptianGapText text={part.text}/>:<ManuscriptToken text={part.text} token={token} notes={notes} language={language} sigla={data.aleppoSigla} book={data.location.book} onOpenReference={openCatssReference}/>}</span>{saved?.note&&<button type="button" className="annotation-note-trigger" aria-label={`Edit note for ${token.surface}`} onClick={event=>{event.stopPropagation();openNoteEditor(target,event.currentTarget)}} onContextMenu={event=>showAnnotationMenu(event,target)}><NoteIcon/></button>}</span>
   });return <>{content}{data.corpusId==='lxx'&&editionAdditionDisclosure(unit)}</>}
-  const selectCatssToken=(item:NonNullable<DocumentReaderData['units'][number]['catssLxxTokens']>[number])=>{if(window.getSelection()?.toString())return;setSelectedWitness(null);setSelectedCatssToken(item);setSelectedAlignmentGroupIds([item.alignmentGroupId]);const related=data.units.flatMap(unit=>unit.tokens).find(token=>token.alignmentRelations?.some(link=>link.alignmentGroupId===item.alignmentGroupId));setSelectedToken(related??null)}
+  const selectCatssToken=(item:NonNullable<DocumentReaderData['units'][number]['catssLxxTokens']>[number])=>{if(window.getSelection()?.toString())return;setSelectedWitness(null);setSelectedCatssToken(item);setSelectedAlignmentGroupIds([item.alignmentGroupId]);const related=readerLookup(data.units).aligned(item.alignmentGroupId)[0];setSelectedToken(related??null)}
   const selectWitness=(edition:'Aleppo'|'SP'|'DSS',key:string,word:WitnessWord,designation?:string)=>{if(window.getSelection()?.toString())return;setAnnotationMenu(null);setSelectedToken(null);setSelectedCatssToken(null);setSelectedAlignmentGroupIds([]);setSelectedWitness({edition,designation,key,word})}
   /** SP/DSS witness words: analysed words are clickable (word detail); mark-only words ([…], ׃) are plain. */
   /** Aleppo witness words: a red underline when the Aleppo reading differs from Leningrad/BHS; status markers (* ! ? R) at the word's top-left open the apparatus. */
@@ -976,7 +990,7 @@ export function DocumentReader({data,language,onBack,onPreviousDocument,previous
     const token=target.closest<HTMLElement>('.source-token'),tokenId=token?.dataset.tokenId
     if(tokenId){showAnnotationMenu(event,tokenTarget(data.corpusId,tokenId));event.stopPropagation()}
   }
-  const selectedCatssMt=selectedCatssToken?data.units.flatMap(unit=>unit.tokens).filter(token=>token.alignmentRelations?.some(relation=>relation.alignmentGroupId===selectedCatssToken.alignmentGroupId)):[]
+  const selectedCatssMt=selectedCatssToken?readerLookup(data.units).aligned(selectedCatssToken.alignmentGroupId):[]
   if(data.corpusId==='bdb'||data.corpusId==='lsj')return <section ref={readerElement} className={`document-reader corpus-bdb lexicon-${data.corpusId}${libraryScale===undefined?'':' library-font-scaled'}${readingWidth===undefined?'':' library-reading-width'}${findInDocument?' findable-document':''}`} style={libraryStyle}>
 <BdbToolbar><div className="reader-toolbar-leading"><button onClick={onBack}>← {backLabel??'Back'}</button>{onQuickNavigate&&<ReaderQuickNavigation language={language} onNavigate={onQuickNavigate}/>}{onPreviousDocument&&<button type="button" className="reader-previous-document" disabled={previousDisabled} title={language==='ko'?'이전 문헌':'Back'} onClick={onPreviousDocument}><span className="doc-history-label">{language==='ko'?'이전 문헌':'Back'}</span><span className="doc-history-icon" aria-hidden="true">↶</span></button>}{onForwardDocument&&<button type="button" className="reader-previous-document reader-forward-document" title={language==='ko'?'다시 가기':'Forward'} onClick={onForwardDocument}><span className="doc-history-label">{language==='ko'?'다시 가기':'Forward'}</span><span className="doc-history-icon" aria-hidden="true">↷</span></button>}</div><nav className="bdb-entry-navigation" aria-label={`${data.corpusId.toUpperCase()} lexical entry navigation`}><button disabled={!data.previous} onClick={()=>data.previous&&onNavigate(data.previous)}>← Previous Entry</button><button disabled={!data.next} onClick={()=>data.next&&onNavigate(data.next)}>Next Entry →</button></nav><div className="reader-toolbar-actions"><LibraryReadingWidthSlider width={readingWidth} onChange={onLibraryReadingWidthChange?value=>{window.dispatchEvent(new Event(READING_WIDTH_WILL_CHANGE));onLibraryReadingWidthChange(value)}:undefined}/><LibraryFontControl scale={libraryScale} onChange={onLibraryFontScaleChange}/></div></BdbToolbar>
     <div className="reader-heading"><h2 dir={data.corpusId==='bdb'?'rtl':'ltr'}>{data.title}</h2>{data.subtitle&&<p>{data.subtitle}</p>}{Boolean(data.metadata.focusedLexicalEntryId)&&<button onClick={()=>onNavigate({...data.location,contextUnitId:Number(data.location.documentId),tokenId:Number(data.location.documentId)})}>Show full BDB article</button>}</div><div className="reader-sticky-controls"><div className="reader-controls-row"><div className="reader-toolbar-inline-actions">{findInDocument&&<><div className="find-in-document-slot"/><FindInDocument rootRef={readerElement} documentKey={documentKey}/></>}</div></div>{readingWidth!==undefined&&onLibraryReadingWidthChange&&<div className="library-reading-width-divider" aria-hidden="true"/>}</div>

@@ -9,12 +9,12 @@ type VolumeDesign = {
 // Presentation only: registry availability and Library hierarchy remain authoritative.
 export const LIBRARY_VOLUME_DESIGNS:Record<CorpusId,VolumeDesign> = {
   cairo_geniza:{listTitle:'Cairo Geniza',family:'manuscript',cover:'#675278',spine:'#483651',ink:'#f1e9d7',trim:'#b5a6bf',mark:'CG',abbreviation:'CG',subtitle:'Princeton Geniza Project'},
-  extra_biblical:{listTitle:'Extra-biblical',family:'manuscript',cover:'#4b5268',spine:'#33394c',ink:'#f1e8d5',trim:'#aeb4c2',mark:'Extra',abbreviation:'EXTRA',listAbbreviation:'EXTRA',subtitle:'ETCBC · IIP'},
+  extra_biblical:{listTitle:'Inscriptions of Israel',family:'manuscript',cover:'#4b5268',spine:'#33394c',ink:'#f1e8d5',trim:'#aeb4c2',mark:'INSCR',abbreviation:'INSCR',listAbbreviation:'INSCR',subtitle:'ETCBC · IIP'},
   lsj:{listTitle:'Liddell–Scott–Jones Greek Lexicon',family:'reference',cover:'#303d59',spine:'#202a40',ink:'#f3e6c5',trim:'#bcaa74',mark:'Α–Ω',abbreviation:'LSJ',subtitle:'Greek Lexicon · TBESG'},
   bhs:{listTitle:'Hebrew Bible',family:'codex',cover:'#522e37',spine:'#352129',ink:'#f3e6cc',trim:'#bc9b69',mark:'א',abbreviation:'BHS',subtitle:'Hebrew Bible'},
   lxx:{listTitle:'Septuagint',family:'codex',cover:'#263e59',spine:'#192b41',ink:'#ede6d5',trim:'#a2b1ba',mark:'Ω',abbreviation:'LXX',subtitle:'Septuagint'},
   dss:{listTitle:'Dead Sea Scrolls',family:'manuscript',cover:'#d7c7a7',spine:'#a58b68',ink:'#43372b',trim:'#8b7557',mark:'א',abbreviation:'DSS',subtitle:'Dead Sea Scrolls'},
-  dss_extrabiblical:{listTitle:'Extra-biblical',family:'manuscript',cover:'#4b5268',spine:'#33394c',ink:'#f1e8d5',trim:'#aeb4c2',mark:'Extra',abbreviation:'EXTRA',listAbbreviation:'EXTRA',subtitle:'Extra-biblical texts'},
+  dss_extrabiblical:{listTitle:'Inscriptions of Israel',family:'manuscript',cover:'#4b5268',spine:'#33394c',ink:'#f1e8d5',trim:'#aeb4c2',mark:'INSCR',abbreviation:'INSCR',listAbbreviation:'INSCR',subtitle:'Inscriptions of Israel texts'},
   aleppo:{listTitle:'Aleppo Codex',family:'codex',cover:'#5b3f2a',spine:'#3e2a1b',ink:'#f3e6cc',trim:'#c9a36a',mark:'ALP',abbreviation:'ALP',subtitle:'Aleppo Codex · MAM witness'},
   sp:{listTitle:'Samaritan Pentateuch',family:'codex',cover:'#66694b',spine:'#454831',ink:'#f4ecd7',trim:'#c4ba87',mark:'SP',abbreviation:'SP',subtitle:'Samaritan Pentateuch'},
   targum:{family:'codex',cover:'#654653',spine:'#432e39',ink:'#f1e4d4',trim:'#bc9c98',mark:'תר',abbreviation:'TG',subtitle:'Aramaic tradition'},

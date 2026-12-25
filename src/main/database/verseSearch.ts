@@ -40,7 +40,7 @@ export function searchVerseTranslations(paths:VerseSearchPaths,request:VerseSear
 /** Only the small external translation sidecar is searched. Source metadata is
  * memoized for explicit folder/language scopes; reader positions use keyed lookups. */
 function extraBiblical(paths:VerseSearchPaths,request:VerseSearchRequest,query:string,size:number,offset:number):VerseSearchResult{
-  if(!paths.extraTranslations||!existsSync(paths.extraTranslations))return {hits:[],total:0,error:'Extra-biblical translation unavailable'}
+  if(!paths.extraTranslations||!existsSync(paths.extraTranslations))return {hits:[],total:0,error:'Inscriptions of Israel translation unavailable'}
   const db=openPooledReadonly(paths.extraTranslations),parts:string[]=[],params:unknown[]=[]
   if(request.collectionSource!=='etcbc'&&paths.iip&&existsSync(paths.iip)){
     const where:string[]=[],scopeParams:unknown[]=[]
@@ -74,7 +74,7 @@ function extraBiblical(paths:VerseSearchPaths,request:VerseSearchRequest,query:s
     }
     for(const language of ['ko','en'] as const){parts.push(`SELECT 'etcbc' kind,document,reference,line_id,'${language}' language,translation_${language} text FROM etcbc_line_translations WHERE ${squash('translation_'+language)} LIKE ? ESCAPE '\\'${where.length?' AND '+where.join(' AND '):''}`);params.push(like(query),...scopeParams)}
   }
-  if(!parts.length)return {hits:[],total:0,error:'Extra-biblical source unavailable'}
+  if(!parts.length)return {hits:[],total:0,error:'Inscriptions of Israel source unavailable'}
   const sql=parts.join(' UNION ALL ')
   const rows=db.prepare(`SELECT *,COUNT(*) OVER () total FROM (${sql}) ORDER BY kind,document,line_id,language DESC LIMIT ? OFFSET ?`).all(...params,size,offset) as Array<{kind:'iip'|'etcbc';document:string;reference:string|null;line_id:number|null;language:'ko'|'en';text:string;total:number}>
   const total=rows.length?rows[0].total:offset?Number((db.prepare(`SELECT count(*) n FROM (${sql})`).get(...params) as {n:number}).n):0

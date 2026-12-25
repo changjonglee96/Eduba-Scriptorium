@@ -5,7 +5,7 @@ import {memoForFile,openPooledReadonly} from './readonlyPool'
 import {isDssSectarianDuplicate} from '../../shared/collectionPresentation'
 import type {DocumentReaderUnit} from '../../shared/types'
 
-export const extraBiblicalTranslationDatabasePath=(root:string|null|undefined)=>findResearchFile(root,'IIP_Extra-biblical_translations.sqlite',[['Extra-biblical','IIP_Extra-biblical_translations.sqlite'],['Translation','IIP_Extra-biblical_translations.sqlite']])
+export const extraBiblicalTranslationDatabasePath=(root:string|null|undefined)=>findResearchFile(root,'IIP_Extra-biblical_translations.sqlite',[['Inscriptions of Israel','IIP_Extra-biblical_translations.sqlite'],['Extra-biblical','IIP_Extra-biblical_translations.sqlite'],['Translation','IIP_Extra-biblical_translations.sqlite']])
 
 type Translation={id:number;languageCode:string;languageLabel:string;text:string}
 const hash=(value:string)=>createHash('sha256').update(value,'utf8').digest('hex')

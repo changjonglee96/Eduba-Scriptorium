@@ -441,7 +441,7 @@ function buildDssSearch(schema:DatabaseSchema,conditions:SearchCondition[],page:
       // Resolve the matching words and analyses through their indexes first, then keep the analyses in those lists.
       const key={...condition,value:hebrewSearchKey(condition.value)},startsWith=condition.operator==='startsWith'
       const bySurface=operatorSql('hw.surface_normalized',key,analysisParams,false,startsWith),byLemma=operatorSql('hm.lemma_normalized',key,analysisParams,false,startsWith)
-      analysisPredicates.push(`(m.word_id IN (SELECT hw.id FROM words hw WHERE ${bySurface}) OR m.id IN (SELECT hm.id FROM morphology_analyses hm WHERE ${byLemma}))`)
+      analysisPredicates.push(`m.id IN (SELECT sm.id FROM words hw JOIN morphology_analyses sm ON sm.word_id=hw.id WHERE ${bySurface} UNION ALL SELECT hm.id FROM morphology_analyses hm WHERE ${byLemma})`)
     }else{const field=aliases[condition.field];if(!field)throw new Error(`DSS does not support ${condition.field} search`);const target=field.startsWith('m.')?analysisPredicates:contextPredicates,targetParams=field.startsWith('m.')?analysisParams:contextParams;const normalized=['surface','normalizedSurface','lemma'].includes(condition.field)?{...condition,value:hebrewSearchKey(condition.value)}:condition;target.push(operatorSql(field,normalized,targetParams,false,condition.operator==='startsWith'))}
   }
   // Analysis-layer choice must not duplicate the same textual occurrence.

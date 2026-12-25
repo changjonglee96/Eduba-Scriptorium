@@ -23,6 +23,7 @@ export function openPooledReadonly(path:string):Database.Database{
 
 const memo=new Map<string,{stamp:string;value:unknown}>()
 /** Per-file memo for small derived lists (e.g. a corpus's book list) that otherwise need a table scan per call. */
+export function clearFileMemo(){memo.clear()}
 export function memoForFile<T>(path:string,key:string,compute:()=>T):T{
   const stamp=stampOf(path),id=path+'\0'+key,hit=memo.get(id)
   if(hit&&hit.stamp===stamp)return hit.value as T

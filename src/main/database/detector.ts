@@ -15,14 +15,14 @@ async function discover(root: string): Promise<Map<string, string>> {
   for(const [filename,relative] of [
     ['bhs_2021.sqlite','BHS/bhs_2021.sqlite'],['BHS.sqlite','BHS/BHS.sqlite'],
     ['aleppo.sqlite','Aleppo/aleppo.sqlite'],['bdb.sqlite','BDB/bdb.sqlite'],
-    ['dss.sqlite','DSS/dss.sqlite'],['etcbc_extrabiblical.sqlite','Extra-biblical/etcbc_extrabiblical.sqlite'],['samaritan_pentateuch.sqlite','SP/samaritan_pentateuch.sqlite'],
+    ['dss.sqlite','DSS/dss.sqlite'],['etcbc_extrabiblical.sqlite','Inscriptions of Israel/etcbc_extrabiblical.sqlite'],['etcbc_extrabiblical.sqlite','Extra-biblical/etcbc_extrabiblical.sqlite'],['samaritan_pentateuch.sqlite','SP/samaritan_pentateuch.sqlite'],
     ['targum.sqlite','Targum/targum.sqlite'],['mishnah.sqlite','Mishnah/mishnah.sqlite'],
     ['syriac.sqlite','Syriac/syriac.sqlite'],['ugaritic.sqlite','Ugarit/ugaritic.sqlite'],
     ['oracc.sqlite','Akkadian/oracc.sqlite'],['hittite.sqlite','Hittite/hittite.sqlite'],
     ['egyptian.sqlite','Egyptian/egyptian.sqlite'],['greek_lexicon.sqlite','LSJ/greek_lexicon.sqlite'],
     ['lxx_catss.sqlite','LXX/lxx_catss.sqlite'],['macula_nt.sqlite','NT/macula_nt.sqlite'],
     ['classical_greek.sqlite','Greek/classical_greek.sqlite'],
-    ['pgp.sqlite','Cairo Geniza/pgp.sqlite'],['iip.sqlite','Extra-biblical/iip.sqlite'],
+    ['pgp.sqlite','Cairo Geniza/pgp.sqlite'],['iip.sqlite','Inscriptions of Israel/iip.sqlite'],['iip.sqlite','Extra-biblical/iip.sqlite'],
   ] as const){
     const full=path.join(root,relative)
     try{if((await fs.stat(full)).isFile()){

@@ -1,5 +1,5 @@
 import {executeSimpleSearch} from './simpleSearch'
-import {inspectSchema} from './schemaInspector'
+import {searchSchema} from './schemaInspector'
 import {enrichSearchContexts} from './contextReader'
 import type {CorpusId,CorpusSearchResult,SimpleSearchRequest} from '../../shared/types'
 
@@ -13,7 +13,7 @@ type Part={run(page:number):Promise<CorpusSearchResult>;finish?(rows:Record<stri
 export async function searchCollectionDomain(paths:{dss?:string;extra?:string;iip?:string},request:SimpleSearchRequest,domain:'dss'|'extra_biblical'):Promise<CorpusSearchResult>{
   const size=request.pageSize,start=Math.max(0,request.page-1)*size,parts:Part[]=[]
   const dssPart=(file:string,scope:'dss'|'extrabiblical',documentClass?:'sectarian'|'extra'):Part=>{
-    const actual:CorpusId=scope==='dss'?'dss':'dss_extrabiblical',schema=inspectSchema('dss',file)
+    const actual:CorpusId=scope==='dss'?'dss':'dss_extrabiblical',schema=searchSchema('dss',file)
     return {
       run:page=>executeSimpleSearch(file,schema,'dss',request.conditions,page,size,request.mode,{...request.corpusOptions,dss:{morphologySource:scope==='dss'?request.corpusOptions?.dss?.morphologySource??'preferred':'preferred',corpusScope:scope},dssDocumentClass:documentClass,bookScope:request.bookScopes?.[domain]}),
       finish:async rows=>{
@@ -29,7 +29,7 @@ export async function searchCollectionDomain(paths:{dss?:string;extra?:string;ii
   }
   if(domain==='dss'&&paths.dss)parts.push(dssPart(paths.dss,'dss'))
   if(paths.extra)parts.push(dssPart(paths.extra,'extrabiblical',domain==='dss'?'sectarian':'extra'))
-  if(domain==='extra_biblical'&&paths.iip){const iip=paths.iip,schema=inspectSchema('extra_biblical',iip);parts.push({run:page=>executeSimpleSearch(iip,schema,'extra_biblical',request.conditions,page,size,request.mode)})}
+  if(domain==='extra_biblical'&&paths.iip){const iip=paths.iip,schema=searchSchema('extra_biblical',iip);parts.push({run:page=>executeSimpleSearch(iip,schema,'extra_biblical',request.conditions,page,size,request.mode)})}
   const outcomes:CorpusSearchResult[]=[],rows:Record<string,unknown>[]=[]
   // Usually the first part covers the whole page and the later parts only contribute
   // their totals (their first page): start those queries together instead of in turn.
