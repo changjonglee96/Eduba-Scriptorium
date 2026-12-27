@@ -8,6 +8,13 @@ Installers are available under [Releases](https://github.com/changjonglee96/Edub
 
 Database can be downloaded from [Google Drive](https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ)
 
+> [!IMPORTANT]
+> **Upgrading from a version earlier than 3.0.0? Replace your entire database folder. We strongly recommend deleting the old copy after verifying the new one.** The ZIP at the [same Google Drive link](https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ) has been updated. Installing the DMG alone updates only the app.
+>
+> 1. Quit Eduba Scriptorium with Command–Q. To keep your personal notes and highlights, copy `Memo and Highlight.sqlite` from your current database folder to a safe location outside it.
+> 2. Download the new ZIP and extract it into a separate folder. Copy only the saved `Memo and Highlight.sqlite` into the new database folder, replacing the file of that name if present.
+> 3. Open the app and select the new folder as your Research Root in Settings. Check your texts, notes and highlights before deleting the old database folder.
+
 ## Requirements and installation
 
 ### Install the app on an Apple Silicon Mac
@@ -62,7 +69,7 @@ Start with an unpointed query such as `מלך` to search by consonants. Use **Le
 
 ### Hebrew–Greek correspondence in the Septuagint
 
-Search for a Hebrew word in **BHS** or **LXX** to see its Greek correspondences. The correspondence profile shows how the Greek renderings are distributed. Select a correspondence to inspect its occurrences. Opening one shows the BHS passage with LXX enabled, or opens the LXX reader if that Greek word is absent from the BHS view. Coverage follows the available CATSS alignments.
+Search for a Hebrew word in **LXX** to see its Greek correspondences. The correspondence profile shows how the Greek renderings are distributed. Select a correspondence to inspect its occurrences. Opening one shows the BHS passage with LXX enabled, or opens the LXX reader if that Greek word is absent from the BHS view. Coverage follows the available CATSS alignments.
 
 ### Hebrew input for Syriac and Ugaritic
 
@@ -179,6 +186,13 @@ Eduba Scriptorium was developed by **Changjong Lee**. The corpora, lexicons, and
 ## 한국어 안내
 
 2.3.5부터 새 Mac 정식 버전이 있으면 앱이 버전당 한 번 알려줍니다. 설정 맨 아래의 업데이트 확인을 누르면 언제든 다시 확인할 수 있습니다. 다운로드를 누르면 GitHub 릴리스 페이지가 열립니다.
+
+> [!IMPORTANT]
+> **3.0.0 이전 버전에서 3.0.0 이상으로 업데이트할 때는 반드시 전체 DB를 교체해 주세요. 새 DB를 확인한 후 기존 DB 폴더를 삭제할 것을 강력히 권장합니다.** [기존 Google Drive 링크](https://drive.google.com/drive/folders/1rVnVgqVUg9NZuGSxQNyvzxTa-qUrANBZ)의 ZIP 파일을 새로 교체했습니다. DMG를 설치하면 앱만 업데이트됩니다.
+>
+> 1. ⌘Q로 앱을 종료하세요. 개인 메모와 하이라이트를 보존하려면 기존 DB 폴더에서 `Memo and Highlight.sqlite` 파일을 먼저 폴더 밖에 복사해 두세요.
+> 2. 새 ZIP을 내려받아 별도 폴더에 압축을 푸세요. 보관한 `Memo and Highlight.sqlite` 파일 하나만 새 DB 폴더에 복사하세요. 같은 이름의 파일이 있으면 대치하세요.
+> 3. 앱 설정에서 새 DB 폴더를 연구 폴더로 지정하세요. 본문과 개인 메모, 하이라이트를 확인한 뒤 기존 DB 폴더를 삭제하세요.
 
 ### macOS 설치 방법
 

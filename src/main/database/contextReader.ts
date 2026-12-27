@@ -221,6 +221,19 @@ const parallelPassageTranslations=(file:string|undefined,corpusId:CorpusId)=>{
 const greekRanges=(dbPath:string)=>memoForFile(dbPath,'greek-token-ranges',()=>Boolean(openPooledReadonly(dbPath).prepare("SELECT 1 FROM pragma_table_info('passages') WHERE name='first_token_id'").get()))
 // A LEFT JOIN onto the compat `tokens` view makes SQLite materialize all 33.6M tokens, so outer joins use the base tables.
 const greekTokens=(dbPath:string)=>greekRanges(dbPath)?{table:'token_rows',on:'t.id BETWEEN p.first_token_id AND p.last_token_id',forms:' LEFT JOIN token_forms f ON f.form_id=t.form_id',text:'f'}:{table:'tokens',on:'t.passage_id=p.id',forms:'',text:'t'}
+// Keep a small number of page lookups, invalidated when either database changes.
+function readerBdbMappings(bdb:string,bhs:string,ids:Array<string|number>){
+  const version=memoForFile(bhs,'reader-bdb-version',()=>({}))
+  const pages=memoForFile(bdb,'reader-bdb-pages',()=>new Map<string,{version:object;rows:ReturnType<typeof getBdbEntriesForBhsWords>}>())
+  const key=JSON.stringify([bhs,ids])
+  const hit=pages.get(key)
+  if(hit?.version===version)return hit.rows
+  const rows=getBdbEntriesForBhsWords(bdb,ids,bhs)
+  pages.set(key,{version,rows})
+  if(pages.size>4)pages.delete(pages.keys().next().value!)
+  return rows
+}
+
 export async function loadDocumentReader(dbPath:string,request:DocumentReaderRequest,translationsDbPath?:string,relatedPaths?:{cdli?:string;oracc?:string;lxx?:string;dss?:string;bhs?:string;bdb?:string;iip?:string;extra?:string;extraTranslations?:string;cairoTranslations?:string;egyptianTranslations?:string;classicalGreekTranslations?:string;oraccTranslations?:string;dssTranslation?:string;ugariticTranslations?:string[];parallels?:string;ugaritic?:string}):Promise<DocumentReaderData>{
   if(request.corpusId==='cairo_geniza'||request.corpusId==='extra_biblical')return loadCollectionReader(dbPath,request,relatedPaths?.extra,request.corpusId==='cairo_geniza'?relatedPaths?.cairoTranslations:relatedPaths?.extraTranslations)
   if(request.corpusId==='targum'&&String(request.location.documentId).startsWith('sefaria:'))return loadSefariaTargum(dbPath,request.location)
@@ -368,7 +381,7 @@ export async function loadDocumentReader(dbPath:string,request:DocumentReaderReq
   if(corpusId==='egyptian')units=attachEgyptianHieroglyphs(dbPath,units)
   if(corpusId==='bhs'){
     metadata={...metadata,bdbAvailable:Boolean(relatedPaths?.bdb)}
-    if(relatedPaths?.bdb){const mappings=getBdbEntriesForBhsWords(relatedPaths.bdb,units.flatMap(unit=>unit.tokens.map(item=>item.id)),dbPath);units=units.map(unit=>({...unit,tokens:unit.tokens.map(item=>{const match=mappings.get(String(item.id));return {...item,bdbEntries:match?.entries,bdbMappingState:match?.state??'unmatched'}})}))}
+    if(relatedPaths?.bdb){const mappings=readerBdbMappings(relatedPaths.bdb,dbPath,units.flatMap(unit=>unit.tokens.map(item=>item.id)));units=units.map(unit=>({...unit,tokens:unit.tokens.map(item=>{const match=mappings.get(String(item.id));return {...item,bdbEntries:match?.entries,bdbMappingState:match?.state??'unmatched'}})}))}
   }
   // CATSS correspondence is an additive layer.  It is loaded once for the
   // bounded Reader page and attached to the existing token identities.

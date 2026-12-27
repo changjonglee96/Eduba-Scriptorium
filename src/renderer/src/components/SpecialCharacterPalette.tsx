@@ -6,7 +6,7 @@ type PaletteSection = { label?: string; characters: readonly Character[]; collap
 export type PaletteGroup = { ids: readonly CorpusId[]; label: string; language?: string; direction?: 'ltr' | 'rtl'; sections: readonly PaletteSection[] }
 
 export const PALETTE_GROUPS: readonly PaletteGroup[] = [
-  { ids: ['bhs', 'dss', 'sp', 'targum', 'mishnah','cairo_geniza','extra_biblical'], label: 'Hebrew', language: 'he', direction: 'rtl', sections: [
+  { ids: ['bhs', 'lxx', 'dss', 'sp', 'targum', 'mishnah','cairo_geniza','extra_biblical'], label: 'Hebrew', language: 'he', direction: 'rtl', sections: [
     { label: 'Alphabet', direction: 'rtl', characters: [...'אבגדהוזחטיכלמנסעפצקרשת'].map(character => [character, `Hebrew letter ${character}`] as const) },
     { label: 'Final forms', direction: 'rtl', characters: [['ך', 'Final kaf'], ['ם', 'Final mem'], ['ן', 'Final nun'], ['ף', 'Final pe'], ['ץ', 'Final tsadi']] },
     { label: 'Vowels / Marks', direction: 'rtl', collapsible: true, characters: [['ְ', 'Sheva'], ['ֱ', 'Hataf segol'], ['ֲ', 'Hataf patah'], ['ֳ', 'Hataf qamats'], ['ִ', 'Hiriq'], ['ֵ', 'Tsere'], ['ֶ', 'Segol'], ['ַ', 'Patah'], ['ָ', 'Qamats'], ['ֹ', 'Holam'], ['ֻ', 'Qubuts'], ['ּ', 'Dagesh or mappiq'], ['ׁ', 'Shin dot'], ['ׂ', 'Sin dot']] }

@@ -1,6 +1,6 @@
 export type CorpusId = 'bhs' | 'aleppo' | 'bdb' | 'lsj' | 'dss' | 'dss_extrabiblical' | 'cairo_geniza' | 'extra_biblical' | 'sp' | 'targum' | 'syriac' | 'mishnah' | 'ugaritic' | 'oracc' | 'cdli' | 'hittite' | 'egyptian' | 'lxx' | 'nt' | 'classical_greek'
 export type CorpusState = 'checking' | 'available' | 'missing' | 'invalid'
-export type Theme = 'system' | 'light' | 'dark' | 'terracotta' | 'maine-forest'
+export type Theme = 'system' | 'light' | 'dark' | 'terracotta' | 'maine-forest' | 'eduba-light' | 'eduba-dark'
 export type UiLanguage = 'ko' | 'en'
 export type SearchType = 'general' | 'surface' | 'normalizedSurface' | 'lemma' | 'root' | 'meaning' | 'morphology' | 'fullText' | 'reference'
 export type SearchOperator = 'equals' | 'contains' | 'startsWith' | 'endsWith'

@@ -28,7 +28,7 @@ export class JsonSettingsStore {
         parallelHiddenGroups:Array.isArray(parsed.parallelHiddenGroups)?parsed.parallelHiddenGroups.filter(group=>PARALLEL_GROUPS.includes(group)):[],
         memoPlacement:parsed.memoPlacement==='left'||parsed.memoPlacement==='below'?parsed.memoPlacement:'auto',
         memoWidth:Number.isInteger(parsed.memoWidth)&&parsed.memoWidth!>=120&&parsed.memoWidth!<=1200?parsed.memoWidth:undefined,
-        theme:['system','light','dark','terracotta','maine-forest'].includes(String(parsed.theme))?parsed.theme!:defaults.theme,
+        theme:['system','light','dark','terracotta','maine-forest','eduba-light','eduba-dark'].includes(String(parsed.theme))?parsed.theme!:defaults.theme,
         reader:{verseStyle:parsed.reader?.verseStyle==='selection'?'selection':'separators',verseClickHighlight:typeof parsed.reader?.verseClickHighlight==='boolean'?parsed.reader.verseClickHighlight:parsed.reader?.verseStyle==='selection',translationVisibility:{
           bhs:visibleTranslations(defaults.reader.translationVisibility.bhs,parsed.reader?.translationVisibility?.bhs),
           nt:visibleTranslations(defaults.reader.translationVisibility.nt,parsed.reader?.translationVisibility?.nt)

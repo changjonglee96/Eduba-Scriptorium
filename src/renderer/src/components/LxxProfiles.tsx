@@ -138,7 +138,7 @@ export function LxxProfilePanel({lemma,forward=true,surface=false,language='en',
     return {...slice, color: colors[index], start, end: cursor, percentage}
   })
   return <aside className="lxx-profile">
-    <header><h4>{title}</h4><small><bdi>{lemma}</bdi> · {ko ? '대응 용례' : 'Mapped occurrences'} {profile.mapped} / {profile.total}</small></header>
+    <header><h4>{title}</h4><small>{forward && (surface ? (ko ? '히브리어 어형 ' : 'Hebrew form ') : (ko ? '히브리어 표제어 ' : 'Hebrew lemma '))}<bdi>{lemma}</bdi> · {ko ? '대응 용례' : 'Mapped occurrences'} {profile.mapped} / {profile.total}</small></header>
     {total ? <div className="lxx-reverse-chart">
       <div className="lxx-reverse-pie" aria-hidden="true" style={{background: `conic-gradient(${segments.map(segment => `${segment.color} ${segment.start * 100 / total}% ${segment.end * 100 / total}%`).join(', ')})`}}/>
       <div>

@@ -26,7 +26,11 @@ const LXX_STRONG_CORRECTIONS: Array<{lemma:string;pos:string;strong:string;entry
 /** Shared LXX/NT policy. Broad Strong IDs retain all subdivisions; no first-hit selection. */
 export function lookupGreekLexicon(db:Database.Database,lemma:string,strong?:string,partOfSpeech?:string,corpus?:'lxx'|'nt'):GreekLexiconMatch{
   const ids=(strong??'').split(/[;,\s]+/).filter(Boolean).map(value=>value.match(/^G?0*(\d+)([a-z]*)$/i)).filter(match=>match!==null).map(match=>`G${match![1].padStart(4,'0')}${match![2]}`)
-  const correction=corpus==='lxx'&&ids.length===1?LXX_STRONG_CORRECTIONS.find(item=>item.strong===ids[0]&&item.pos===partOfSpeech?.toLowerCase()&&greekExactKey(item.lemma)===greekExactKey(lemma)):undefined
+  const corrections=corpus==='lxx'?LXX_STRONG_CORRECTIONS:corpus==='nt'?[
+    {lemma:'δοκιμασία',pos:'noun',strong:'G1381',entryId:'G6020',headword:'δοκιμασία'},
+    {lemma:'προσαίτης',pos:'noun',strong:'G4319',entryId:'G6075',headword:'προσαίτης'}
+  ]:[]
+  const correction=ids.length===1?corrections.find(item=>item.strong===ids[0]&&item.pos===partOfSpeech?.toLowerCase()&&greekExactKey(item.lemma)===greekExactKey(lemma)):undefined
   if(correction){
     if(!correction.entryId)return {state:'unmatched',method:'identity',entries:[]}
     const row=db.prepare('SELECT * FROM lexical_entries WHERE entry_id=?').get(correction.entryId) as Entry|undefined

@@ -318,7 +318,18 @@ async function classicalGreekForms(dbPath:string){
 async function oraccGuidewords(dbPath:string){
   const info=await stat(dbPath),key=JSON.stringify([dbPath,info.ino,info.size,info.mtimeMs])
   let pending=oraccGuidewordCache.get(key);if(pending)return pending
-  pending=(async()=>{const all:string[]=[];for(let offset=0;;offset+=5000){const page=await runReadonlyQuery(dbPath,{corpusId:'oracc',sql:'SELECT DISTINCT gw FROM word_analyses INDEXED BY idx_analyses_gw WHERE gw IS NOT NULL ORDER BY gw LIMIT 5000 OFFSET ?',params:[offset],maxRows:5000,timeoutMs:30_000});all.push(...page.rows.map(row=>String(row.gw)));if(page.rows.length<5000)break}return all})()
+  // Seek past the last guideword instead of scanning earlier pages again.
+  pending=(async()=>{
+    const all:string[]=[]
+    for(;;){
+      const last:string|undefined=all.at(-1)
+      const page=await runReadonlyQuery(dbPath,{corpusId:'oracc',
+        sql:`SELECT DISTINCT gw FROM word_analyses INDEXED BY idx_analyses_gw WHERE ${last===undefined?'gw IS NOT NULL':'gw > ?'} ORDER BY gw LIMIT 5000`,
+        params:last===undefined?[]:[last],maxRows:5000,timeoutMs:30_000})
+      all.push(...page.rows.map(row=>String(row.gw)))
+      if(page.rows.length<5000)return all
+    }
+  })()
   oraccGuidewordCache.clear();oraccGuidewordCache.set(key,pending)
   try{return await pending}catch(error){if(oraccGuidewordCache.get(key)===pending)oraccGuidewordCache.delete(key);throw error}
 }

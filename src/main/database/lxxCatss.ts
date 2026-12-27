@@ -56,7 +56,7 @@ async function pagedBhsWordIds(bhsDatabasePath: string, field: 'lexeme'|'surface
       corpusId: 'bhs',
       sql: `SELECT id FROM words WHERE ${field} ${predicate.sql === '=' ? '= ?' : predicate.sql} AND id>?${book ? ' AND book=?' : ''} ORDER BY id LIMIT 5000`,
       params: [predicate.value, after, ...(book ? [book] : [])], maxRows: 5000, timeoutMs: 45_000
-    })
+    }, {inProcess:operator==='equals' && !book})
     ids.push(...page.rows.map(row => number(row.id)))
     if (page.rows.length < 5000) return ids
     after = ids[ids.length - 1]
@@ -405,6 +405,21 @@ const profileEditionFilter = (filters: LxxProfileFilters | undefined, params: un
   return ' AND ed.code=?'
 }
 
+// A Hebrew unit can map both the prefixed waw and the word it introduces.
+// Keep the lexical member for other Greek renderings, including compound prepositions.
+const wawCandidate = `CASE WHEN lw.lemma='καί' AND lw.part_of_speech='conjunction'
+  THEN (SELECT prefix.bhs_word_id FROM bhs_token_mappings prefix
+    WHERE prefix.catss_hebrew_unit_id=bm.catss_hebrew_unit_id AND prefix.bhs_member_order=1
+      AND prefix.mapping_status IN ('exact','grouped_exact','context_confirmed') LIMIT 1)
+  END AS prefix_id`
+
+const wawContentParts = new Set(['subs','verb','nmpr','adjv','prps','prde','nega'])
+function hasConjunctionPrefix(row: Record<string, unknown>, word: Record<string, unknown>, byId: Map<string, Record<string, unknown>>) {
+  if (row.prefix_id == null || !wawContentParts.has(text(word.part_of_speech))) return false
+  const prefix = byId.get(text(row.prefix_id))
+  return prefix?.part_of_speech === 'conj' && prefix.lexeme === 'ו'
+}
+
 function compatibleParts(greek: unknown, hebrew: unknown) {
   const parts = text(greek).toLowerCase().split(/[, ]+/)
   if (parts.includes('article') || hebrew === 'art') return parts.includes('article') && hebrew === 'art'
@@ -433,7 +448,7 @@ async function queryForwardProfile(lxxDatabasePath: string, bhsDatabasePath: str
       WHERE bm.bhs_word_id IN (${placeholders(batch)})${edition ? ' AND ed.code=?' : ''}
       GROUP BY bm.bhs_word_id,bm.mapping_status`},{inProcess:true})
     for(const row of status.rows){const id=text(row.bhs_word_id),mapping=text(row.mapping_status);if(confident.includes(mapping as typeof confident[number]))confidentIds.add(id);else if(mapping==='ambiguous')ambiguousIds.add(id);if(Boolean(row.is_omission))omissionIds.add(id)}
-    const result = await runReadonlyQuery(lxxDatabasePath, { corpusId: 'lxx', maxRows: 5000, timeoutMs: 45_000, params, sql: `SELECT bm.bhs_word_id,lw.surface,lw.verse_id,lw.word_position,lw.part_of_speech,ed.code edition,ag.id group_id,ag.relation_type,bm.mapping_status,lw.id word_id,lw.lemma greek_lemma,COALESCE(lw.gloss,lw.bol_gloss) meaning,lw.book,lw.chapter,lw.verse
+    const result = await runReadonlyQuery(lxxDatabasePath, { corpusId: 'lxx', maxRows: 5000, timeoutMs: 45_000, params, sql: `SELECT ${wawCandidate},bm.bhs_word_id,lw.surface,lw.verse_id,lw.word_position,lw.part_of_speech,ed.code edition,ag.id group_id,ag.relation_type,bm.mapping_status,lw.id word_id,lw.lemma greek_lemma,COALESCE(lw.gloss,lw.bol_gloss) meaning,lw.book,lw.chapter,lw.verse
       FROM bhs_token_mappings bm
       JOIN catss_hebrew_units hu ON hu.id=bm.catss_hebrew_unit_id
       JOIN alignment_members hm ON hm.hebrew_unit_id=hu.id AND hm.side_role='MT_A'
@@ -448,16 +463,18 @@ async function queryForwardProfile(lxxDatabasePath: string, bhsDatabasePath: str
       ${directLexicalMember}
       ORDER BY bm.bhs_word_id,ag.id,gm.member_order` },{inProcess:true})
     if (result.truncated || status.truncated) throw new Error('Too many LXX correspondences in one batch')
+    const sourceIds = new Set(batch)
+    for (const row of result.rows) if (row.prefix_id != null) sourceIds.add(number(row.prefix_id))
     const source = await runReadonlyQuery(bhsDatabasePath, {
-      corpusId:'bhs', maxRows:batch.length, params:batch,
-      sql:`SELECT id,surface,lexeme,part_of_speech,book,chapter,verse,word_number FROM words WHERE id IN (${placeholders(batch)})`
+      corpusId:'bhs', maxRows:sourceIds.size, params:[...sourceIds],
+      sql:`SELECT id,surface,lexeme,part_of_speech,book,chapter,verse,word_number FROM words WHERE id IN (${placeholders([...sourceIds])})`
     },{inProcess:true})
     const byId = new Map(source.rows.map(row => [text(row.id), row]))
     for (const row of result.rows) {
       const bhsKey=text(row.bhs_word_id)
       const h = byId.get(bhsKey)
       const key = text(row.greek_lemma)
-      if (!h || !key || !compatibleParts(row.part_of_speech,h.part_of_speech)) continue
+      if (!h || !key || !compatibleParts(row.part_of_speech,h.part_of_speech) || hasConjunctionPrefix(row,h,byId)) continue
       const entry = entries.get(key) ?? { greekLemma:key, ids:new Set<string>(), greekCount:new Set<string>(), refs:new Set<string>(), meaning:text(row.meaning) }
       entry.greekCount.add(text(row.word_id))
       if (entry.ids.has(bhsKey)) continue
@@ -509,6 +526,7 @@ export async function getLxxHebrewOccurrences(lxx:string,bhs:string,lemma:string
 }
 
 type ReverseOccurrence = LxxCorrespondenceOccurrence & { greekWordId: string }
+const reverseProfileSizes = new Map<string, number>()
 const reverseProfileCache = new Map<string, Promise<{profile: LxxGreekProfile; occurrences: Map<string, ReverseOccurrence[]>}>>()
 
 async function loadReverseProfile(lxxDatabasePath: string, lemma: string, filters?: LxxProfileFilters, bhsDatabasePath?: string) {
@@ -518,8 +536,21 @@ async function loadReverseProfile(lxxDatabasePath: string, lemma: string, filter
   if (cached) return cached
   const request = queryReverseProfile(lxxDatabasePath, lemma, filters, bhsDatabasePath)
   reverseProfileCache.set(key, request)
-  if (reverseProfileCache.size > 16) reverseProfileCache.delete(reverseProfileCache.keys().next().value!)
-  void request.catch(() => { if (reverseProfileCache.get(key) === request) reverseProfileCache.delete(key) })
+  function evictOldest() {
+    const oldest = reverseProfileCache.keys().next().value!
+    reverseProfileCache.delete(oldest)
+    reverseProfileSizes.delete(oldest)
+  }
+  if (reverseProfileCache.size > 16) evictOldest()
+  const discard = () => {
+    if (reverseProfileCache.get(key) === request) reverseProfileCache.delete(key)
+  }
+  void request.then(({profile}) => {
+    if (reverseProfileCache.get(key) !== request) return
+    reverseProfileSizes.set(key,profile.entries.reduce((sum,entry)=>sum+entry.alignedOccurrenceCount,0))
+    // Bound retained occurrences while keeping even a large single profile available for paging.
+    while (reverseProfileCache.size > 1 && [...reverseProfileSizes.values()].reduce((a,b)=>a+b,0) > 60000) evictOldest()
+  }, discard)
   return request
 }
 
@@ -556,9 +587,9 @@ async function queryReverseProfile(lxxDatabasePath: string, lemma: string, filte
       if (!page.rows.length) break
       const ids = page.rows.map(row => row.id)
       const found = await runReadonlyQuery(lxxDatabasePath,{corpusId:'lxx',maxRows:5000,timeoutMs:45000,
-        sql:`SELECT DISTINCT lw.id word_id,lw.book,lw.chapter,lw.verse,lw.verse_id,lw.word_position,lw.surface,lw.part_of_speech greek_pos,bm.bhs_word_id ${core}
+        sql:`SELECT DISTINCT lw.id word_id,lw.book,lw.chapter,lw.verse,lw.verse_id,lw.word_position,lw.surface,lw.part_of_speech greek_pos,${wawCandidate},bm.bhs_word_id ${core}
           AND lw.id IN (${placeholders(ids)}) ${directLexicalMember} ORDER BY lw.id,bm.bhs_word_id`,
-        params:[...params,...ids]})
+        params:[...params,...ids]}, {inProcess:ids.length<=256 && !filters?.edition})
       if (found.truncated) throw new Error('Too many MT correspondences in one batch')
       const bhsIds = [...new Set(found.rows.map(row => row.bhs_word_id))]
       const byId = new Map<string,Record<string,unknown>>()
@@ -571,7 +602,7 @@ async function queryReverseProfile(lxxDatabasePath: string, lemma: string, filte
       for (const row of found.rows) {
         const bhs = byId.get(text(row.bhs_word_id))
         if (!bhs?.lexeme) continue
-        if (!compatibleParts(row.greek_pos,bhs.part_of_speech)) continue
+        if (!compatibleParts(row.greek_pos,bhs.part_of_speech) || hasConjunctionPrefix(row,bhs,byId)) continue
         const hebrewLemma = text(bhs.lexeme), greekWordId = text(row.word_id)
         const entries = occurrences.get(hebrewLemma) ?? []
         if (entries.at(-1)?.greekWordId === greekWordId) continue
