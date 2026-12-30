@@ -155,9 +155,13 @@
 :is(.verse-search-scope,.settings-segmented) button:active:not(.selected){box-shadow:inset 0 2px 4px #0004;transform:translateY(1px) scale(.97)}
 :is(.verse-search-scope,.settings-segmented) button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
 .verse-search-count{margin:0;padding:6px 10px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
-.verse-search-results .parallel-link-results button{align-items:flex-start}
-.verse-search-results .parallel-link-results em{flex:none;min-width:6.5em}
-.verse-search-edition{flex:none;color:var(--muted);font-size:11px;min-width:3.2em}
+.verse-search-results .parallel-link-results button{
+  display:grid;
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+  align-items:start;
+  overflow-wrap:anywhere;
+}
+.verse-search-results .parallel-link-results em{min-width:0;white-space:normal}
 .verse-search-text{flex:1;min-width:0;font-size:13px;line-height:1.45;white-space:normal}
 .verse-search-text mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:2px}
 .verse-search-pages{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px}

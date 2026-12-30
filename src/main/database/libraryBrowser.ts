@@ -1,3 +1,6 @@
+import {createHash,randomUUID} from 'node:crypto'
+import {statSync,readFileSync,writeFileSync,renameSync,mkdirSync,unlinkSync} from 'node:fs'
+import {join} from 'node:path'
 import {oraccDocumentTitle} from './oraccDocumentTitle'
 import {oraccTextLocation,oraccTextsInUgaritCatalog,type OraccUgaritic} from './ugariticOracc'
 import {registerAleppoEditorialComparison} from './aleppoEditorial'
@@ -387,8 +390,47 @@ const EGYPTIAN_GENRES:Record<string,{key:string;label:string}>={
 }
 function egyptianEra(year:number|undefined){if(year===undefined)return EGYPTIAN_ERAS.at(-1)!;return EGYPTIAN_ERAS.find(era=>year<era.before)??EGYPTIAN_ERAS.at(-1)!}
 function egyptianGenre(sourceCorpus:string|null,corpusName:string){return EGYPTIAN_GENRES[sourceCorpus??'']??EGYPTIAN_GENRES[corpusName]??{key:'other',label:'Genre not classified'}}
+let egyptianCacheDirectory: string | undefined
+export function setEgyptianCacheDirectory(directory:string) {
+  egyptianCacheDirectory = directory
+}
+
+function catalogueStamp(file:string) {
+  const stat = statSync(file, {bigint:true})
+  return [file, stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':')
+}
+
 function egyptianCatalogue(db:Database.Database){
-  return memoForFile(db.name,'egyptian-library-period-genre-v2',()=>{
+  const version='egyptian-library-period-genre-v2'
+  return memoForFile(db.name,version,()=>{
+    const directory=egyptianCacheDirectory
+    if (!directory) return buildEgyptianCatalogue(db)
+    const file=join(directory,'egyptian.json')
+    const stamp=version+catalogueStamp(db.name)
+    const digest=(body:string)=>createHash('sha256').update(stamp).update(body).digest('hex')
+    try {
+      const data=readFileSync(file,'utf8')
+      const body=data.slice(65)
+      if (data.slice(0,64)===digest(body)) return JSON.parse(body) as ReturnType<typeof buildEgyptianCatalogue>
+    } catch {
+      // Missing or damaged cache. Rebuild from the read-only corpus.
+    }
+    const rows=buildEgyptianCatalogue(db)
+    const temporary=file+'.'+randomUUID()
+    try {
+      if (version+catalogueStamp(db.name)!==stamp) return rows
+      mkdirSync(directory,{recursive:true})
+      const body=JSON.stringify(rows)
+      writeFileSync(temporary,digest(body)+'\n'+body,{mode:0o600})
+      renameSync(temporary,file)
+    } catch {
+      try { unlinkSync(temporary) } catch { /* no temporary file */ }
+    }
+    return rows
+  })
+}
+
+function buildEgyptianCatalogue(db:Database.Database){
     const rows=all(db,`WITH dates AS (
         SELECT document_occurrence_id,MIN(not_before) not_before,MAX(not_after) not_after,
           MIN(date_label) date_label
@@ -408,7 +450,6 @@ function egyptianCatalogue(db:Database.Database){
       const era=egyptianEra(midpoint),genre=egyptianGenre(row.source_corpus==null?null:text(row.source_corpus),text(row.corpus_name))
       return {...row,id:n(row.id),canonical_document_id:text(row.canonical_document_id),title:text(row.title),corpus_name:text(row.corpus_name),source_corpus:row.source_corpus==null?null:text(row.source_corpus),date_label:row.date_label==null?null:text(row.date_label),not_before:lo??null,not_after:hi??null,era:era.key,genre:genre.key,genreLabel:genre.label} as EgyptianCatalogueDocument&{genreLabel:string}
     })
-  })
 }
 /** Document occurrences of an Egyptian catalog period (and genre): the scope of Library [구절 검색]. */
 export function egyptianScopeOccurrenceIds(path:string,era:string,genre?:string):number[]{

@@ -24,7 +24,7 @@ import {readableUgariticMorphology} from './database/ugariticMorphology'
 import {oraccTextsInUgaritCatalog} from './database/ugariticOracc'
 import {searchCollectionDomain} from './database/collectionSearch'
 import { enrichSearchContexts,loadDocumentReader } from './database/contextReader'
-import { browseLibrary } from './database/libraryBrowser'
+import { browseLibrary, setEgyptianCacheDirectory } from './database/libraryBrowser'
 import { JsonSettingsStore } from './settings/store'
 import { ConversationStore } from './conversations/store'
 import { CURRENT_USER_DATA_NAME, LEGACY_USER_DATA_NAME, migrateLegacyUserData } from './settings/userDataMigration'
@@ -75,6 +75,7 @@ if(!configuredUserData){
   if(migration.state==='failed')console.error('Legacy user-data migration failed; legacy data was retained.',migration)
 }
 app.setPath('userData',canonicalUserData)
+setEgyptianCacheDirectory(path.join(canonicalUserData,'catalog-cache'))
 const corpusPaths = new CorpusPathRegistry()
 let store: JsonSettingsStore
 let conversations: ConversationStore

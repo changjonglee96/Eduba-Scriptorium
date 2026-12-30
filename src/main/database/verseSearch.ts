@@ -11,7 +11,7 @@ import {collectionFolderName,DSS_SECTARIAN_SQL} from '../../shared/collectionPre
 import {egyptianScopeOccurrenceIds} from './libraryBrowser'
 import classicalCatalogMetadata from './classicalCatalogMetadata.json'
 
-// Library [구절 검색]: finds a word in the Korean / English translations only (never the source text).
+// Library [구절 검색]: searches available translations (never the source text).
 // BHS/NT: KRV + WEB (translations.sqlite, through verse_alignment); Mishnah: Kulp English + Korean;
 // DSS: Open Dead Sea English + Korean draft. Spaces are ignored so Korean words match across spacing.
 export interface VerseSearchPaths{egyptian?:string;egyptianTranslations?:string;classicalGreek?:string;classicalGreekTranslations?:string;oracc?:string;oraccTranslations?:string;translations?:string;bhs?:string;nt?:string;mishnah?:string;dss?:string;dssTranslation?:string;ugaritic?:string;ugariticTranslations?:string[];iip?:string;extra?:string;extraTranslations?:string}
@@ -193,22 +193,43 @@ function dss(paths:VerseSearchPaths,request:VerseSearchRequest,query:string,size
   return {total,hits:rows.map(row=>{const token=first.get(row.dss_line_id) as {id:number|null;word_position:number|null;document_occurrence_id:number}|undefined;return {key:`${row.dss_line_id}:${row.language}`,title:row.source_reference,language:row.language,edition:row.language==='ko'?'한국어':'Open Dead Sea',text:row.text,location:{corpusId:'dss',documentOccurrenceId:token?.document_occurrence_id,contextUnitId:row.dss_line_id,tokenId:token?.id??row.dss_line_id,tokenPosition:token?.word_position??1}}})}
 }
 
+// SQLite LIKE only folds ASCII case. Use the same normalization as the result highlighter.
+const translationConnections = new WeakSet<ReturnType<typeof openPooledReadonly>>()
+const translationKey = (text: string) => text.replace(/\s+/g, '').toLocaleLowerCase()
+function enableTranslationSearch(db: ReturnType<typeof openPooledReadonly>) {
+  if (translationConnections.has(db)) return
+  db.function('translation_key', {deterministic:true}, (text:unknown) =>
+    typeof text === 'string' ? translationKey(text) : '')
+  translationConnections.add(db)
+}
+
 function oracc(paths:VerseSearchPaths,request:VerseSearchRequest,query:string,size:number,offset:number):VerseSearchResult{
   if(!paths.oracc||!paths.oraccTranslations||!existsSync(paths.oraccTranslations))return {hits:[],total:0,error:'ORACC translation unavailable'}
-  const source=openPooledReadonly(paths.oracc),db=openPooledReadonly(paths.oraccTranslations),where=["source_language='en'",`${squash('translation_en')} LIKE ? ESCAPE '\\'`],params:unknown[]=[like(query)]
+  const source=openPooledReadonly(paths.oracc),db=openPooledReadonly(paths.oraccTranslations)
+  enableTranslationSearch(db)
+  const where=['instr(translation_key(translation_en), ?) > 0']
+  const params:unknown[]=[translationKey(query)]
   if(request.oraccDocumentId!==undefined){where.unshift('text_id=?');params.unshift(request.oraccDocumentId)}
   else if(request.oraccProject){
-    const ids=memoForFile(paths.oracc,`oracc-translation-scope:${request.oraccProject}:${request.oraccSubproject??''}`,()=>source.prepare(`SELECT t.id FROM texts t JOIN projects p ON p.id=t.project_id WHERE p.project=?${request.oraccSubproject!==undefined?" AND COALESCE(p.subproject,'')=?":''}`).all(request.oraccProject,...(request.oraccSubproject!==undefined?[request.oraccSubproject]:[])) as Array<{id:number}>)
+    const ids=memoForFile(paths.oracc,`oracc-translation-scope:${request.oraccProject}:${JSON.stringify(request.oraccSubproject)}`,()=>source.prepare(`SELECT t.id FROM texts t JOIN projects p ON p.id=t.project_id WHERE p.project=?${request.oraccSubproject!==undefined?" AND COALESCE(p.subproject,'')=?":''}`).all(request.oraccProject,...(request.oraccSubproject!==undefined?[request.oraccSubproject]:[])) as Array<{id:number}>)
     where.unshift('text_id IN (SELECT value FROM json_each(?))');params.unshift(JSON.stringify(ids.map(r=>r.id)))
   }
-  // Rowid order stops as soon as the page is filled, avoiding a full window-sort
-  // and random table lookups through the language index. A short first page
-  // already gives the total; otherwise count through the covering English index.
-  const filter=where.join(' AND '),rows=db.prepare(`SELECT line_id,text_id,translation_en FROM line_translations NOT INDEXED WHERE ${filter} ORDER BY line_id LIMIT ? OFFSET ?`).all(...params,size,offset) as Array<{line_id:number;text_id:number;translation_en:string}>
-  const scoped=request.oraccDocumentId!==undefined||Boolean(request.oraccProject)
-  const total=!offset&&rows.length<size?rows.length:Number((db.prepare(`SELECT count(*) n FROM line_translations${scoped?' NOT INDEXED':''} WHERE ${filter}`).get(...params) as {n:number}).n)
+  const filter=where.join(' AND ')
+  const matches=db.prepare(`SELECT line_id,text_id,source_language FROM line_translations
+    WHERE ${filter} ORDER BY line_id`).all(...params) as Array<{line_id:number;text_id:number;source_language:string}>
+  const total=matches.length
+  const rows=matches.slice(offset,offset+size)
+  const translation=db.prepare('SELECT translation_en FROM line_translations WHERE line_id=?')
   const lookup=source.prepare('SELECT t.oracc_id,l.label FROM lines l JOIN texts t ON t.id=l.text_id WHERE l.id=? AND t.id=?')
-  const hits:VerseSearchHit[]=rows.flatMap(r=>{const row=lookup.get(r.line_id,r.text_id) as {oracc_id:string;label:string}|undefined;return row?[{key:`oracc:${r.line_id}`,title:`${row.oracc_id} ${row.label}`,language:'en',edition:'English',text:r.translation_en,location:{corpusId:'oracc',documentId:r.text_id,contextUnitId:r.line_id,tokenId:0,tokenPosition:0}}]:[]})
+  const hits:VerseSearchHit[]=rows.flatMap(r=>{
+    const row=lookup.get(r.line_id,r.text_id) as {oracc_id:string;label:string}|undefined
+    if(!row)return []
+    const language=r.source_language==='de'?'de':'en'
+    const {translation_en}=translation.get(r.line_id) as {translation_en:string}
+    return [{key:`oracc:${r.line_id}`,title:`${row.oracc_id} ${row.label}`,language,
+      edition:language==='de'?'Deutsch':'English',text:translation_en,
+      location:{corpusId:'oracc',documentId:r.text_id,contextUnitId:r.line_id,tokenId:0,tokenPosition:0}}]
+  })
   return {hits,total}
 }
 
@@ -216,7 +237,7 @@ const EGYPTIAN_EDITIONS={en:'English',ko:'한국어',de:'Deutsch'} as const
 /** Egyptian: the English/Korean sidecar plus the original (mostly German) sentence translations of the source DB. */
 function egyptian(paths:VerseSearchPaths,request:VerseSearchRequest,query:string,size:number,offset:number):VerseSearchResult{
   if(!paths.egyptian||!existsSync(paths.egyptian))return {hits:[],total:0,error:'Egyptian corpus unavailable'}
-  const source=openPooledReadonly(paths.egyptian),pattern=like(query),needle=query.replace(/\s+/g,'').toLocaleLowerCase()
+  const source=openPooledReadonly(paths.egyptian),needle=translationKey(query)
   // The 105k source sentences (8 MB of German) are read once per file: a SQL scan would page through the 1.4 GB table each time.
   const sentences=memoForFile(paths.egyptian,'egyptian-verse-search-sentences-v1',()=>(source.prepare('SELECT id,document_occurrence_id doc,translation_de text FROM sentence_occurrences').all() as Array<{id:number;doc:number;text:string|null}>).map(row=>({sid:row.id,doc:row.doc,key:row.text?row.text.replace(/\s+/g,'').toLocaleLowerCase():''})))
   const documentOf=memoForFile(paths.egyptian,'egyptian-verse-search-documents-v1',()=>new Map(sentences.map(row=>[row.sid,row.doc])))
@@ -225,7 +246,8 @@ function egyptian(paths:VerseSearchPaths,request:VerseSearchRequest,query:string
   const keys:Array<{sid:number;language:'en'|'ko'|'de'}>=sentences.filter(row=>row.key.includes(needle)&&(!scope||scope.has(row.doc))).map(row=>({sid:row.sid,language:'de' as const}))
   const sidecar=paths.egyptianTranslations&&existsSync(paths.egyptianTranslations)?openPooledReadonly(paths.egyptianTranslations):undefined
   if(sidecar){
-    for(const language of ['en','ko'] as const)for(const row of sidecar.prepare(`SELECT sentence_occurrence_id sid FROM sentence_translations WHERE ${squash('translation_'+language)} LIKE ? ESCAPE '\\'`).all(pattern) as Array<{sid:number}>){
+    enableTranslationSearch(sidecar)
+    for(const language of ['en','ko'] as const)for(const row of sidecar.prepare(`SELECT sentence_occurrence_id sid FROM sentence_translations WHERE instr(translation_key(translation_${language}), ?) > 0`).all(needle) as Array<{sid:number}>){
       if(scope&&!scope.has(documentOf.get(row.sid)??-1))continue
       keys.push({sid:row.sid,language})
     }

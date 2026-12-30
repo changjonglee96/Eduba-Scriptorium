@@ -10,7 +10,7 @@ export const stepLibraryFontScale=(value:unknown,direction:-1|1):LibraryFontScal
 export const loadLibraryFontScale=():LibraryFontScale=>normalizeLibraryFontScale(readPreference('ancient-corpus-library-library-font-scale'))
 export const LIBRARY_READING_WIDTH_MIN=420
 export const LIBRARY_READING_WIDTH_MAX=1280
-export const LIBRARY_READING_WIDTH_DEFAULT=860
+export const LIBRARY_READING_WIDTH_DEFAULT=LIBRARY_READING_WIDTH_MAX
 export const normalizeLibraryReadingWidth=(value:unknown)=>{
   const numeric=value===null||value===undefined||value===''?Number.NaN:Number(value)
   return Math.min(LIBRARY_READING_WIDTH_MAX,Math.max(LIBRARY_READING_WIDTH_MIN,Number.isFinite(numeric)?Math.round(numeric):LIBRARY_READING_WIDTH_DEFAULT))

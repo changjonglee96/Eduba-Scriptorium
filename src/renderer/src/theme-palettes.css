@@ -193,8 +193,22 @@
   color: var(--theme-selection-ink);
 }
 
-:root[data-theme="eduba-light"] .app-shell > .topbar .segmented button.active:not(:disabled),
-:root[data-theme="eduba-light"] .app-shell > .topbar .topbar-actions > button[aria-pressed="true"]:not(:disabled),
+:root[data-theme="eduba-light"] .app-shell > .topbar[data-workspace-mode] {
+  --topbar-mode-bg: #f1eee5;
+}
+:root[data-theme="eduba-light"] .app-shell > .topbar .segmented,
+:root[data-theme="eduba-light"] .app-shell > .topbar .topbar-actions > button {
+  background: #dedbd3;
+}
+:root[data-theme="eduba-light"] .app-shell > .topbar .topbar-actions > button:hover:not(:disabled) {
+  background: #d4d0c6;
+}
+:root[data-theme="eduba-light"] .app-shell > .topbar .segmented button.active,
+:root[data-theme="eduba-light"] .app-shell > .topbar .segmented button.active:hover:not(:disabled),
+:root[data-theme="eduba-light"] .app-shell > .topbar .topbar-actions > button[aria-pressed="true"] {
+  background: #ffd4be;
+  color: #862f11;
+}
 :root[data-theme="eduba-light"] :is(.translation-toggles, .aleppo-difference-filters, .catalog-view-toggle, .settings-segmented) button:is([aria-pressed="true"], [aria-checked="true"], .active),
 :root[data-theme="eduba-light"] .tabs button.active {
   background: var(--accent);
@@ -202,7 +216,8 @@
   color: #fff;
   box-shadow: none;
 }
-:root[data-theme="eduba-light"] .document-reader[data-click-highlight="on"] .reader-unit.target-unit:not(.range-unit, .annotated-passage) {
+:root[data-theme="eduba-light"] .document-reader[data-click-highlight="on"] .reader-unit.target-unit:not(.annotated-passage),
+:root[data-theme="eduba-light"] .document-reader .reader-unit.range-unit:not(.annotated-passage) {
   background: var(--eduba-callout);
   box-shadow: inset 3px 0 #ddd6c6;
 }
